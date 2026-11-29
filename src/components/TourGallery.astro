@@ -1,4 +1,6 @@
 ---
+import { resolveGalleryImage } from '../data/local-images';
+
 export interface Props {
     gallery: Record<string, any>[];
 }
@@ -38,7 +40,7 @@ const toImageUrl = (raw: string) => {
 };
 
 const rows = (Astro.props.gallery ?? [])
-    .map((row) => {
+    .map((row, index) => {
         const r: Record<string, any> = {};
         for (const [k, v] of Object.entries(row)) r[norm(k)] = v;
 
@@ -56,8 +58,17 @@ const rows = (Astro.props.gallery ?? [])
             };
         };
 
+        const id = String(r['id'] ?? index + 1);
+        const rawImage = toImageUrl(
+            pick(['imageurl', 'imagen', 'image', 'url']) ?? '',
+        );
+        const image = resolveGalleryImage(rawImage, id);
+
         return {
-            img: toImageUrl(pick(['imageurl', 'imagen', 'image', 'url']) ?? ''),
+            id,
+            img: image.src,
+            imgWidth: image.width,
+            imgHeight: image.height,
             titulo: lang(['title', 'titulo']),
             tag: lang(['tag', 'etiqueta']),
             cols: toInt(r['cols'] ?? r['colspan']),
@@ -89,6 +100,8 @@ const items = rows.map((row, i) => {
                 <img
                     src={item.img}
                     alt={item.titulo.es}
+                    width={item.imgWidth || 1200}
+                    height={item.imgHeight || 800}
                     loading="lazy"
                     decoding="async"
                     referrerpolicy="no-referrer"
@@ -125,7 +138,7 @@ const items = rows.map((row, i) => {
 <!-- Visor para ampliar las fotos -->
 <dialog id="gallery-lightbox" class="backdrop:bg-black/85 bg-transparent p-0 m-auto max-w-[95vw] max-h-[92vh] overflow-visible">
     <div class="relative">
-        <img id="gallery-lightbox-img" src="" alt="" class="max-w-[95vw] max-h-[80vh] rounded-2xl object-contain mx-auto" />
+        <img id="gallery-lightbox-img" src="" alt="" width="1200" height="800" loading="lazy" decoding="async" class="max-w-[95vw] max-h-[80vh] rounded-2xl object-contain mx-auto" />
         <p id="gallery-lightbox-caption" class="text-white text-center mt-3 font-serif text-lg"></p>
         <button id="gallery-lightbox-close" type="button" aria-label="Cerrar" class="absolute -top-3 -right-3 w-10 h-10 rounded-full bg-white text-black font-bold shadow-lg">✕</button>
     </div>

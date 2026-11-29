@@ -1,4 +1,6 @@
 ---
+import { resolveTourImage } from '../data/local-images';
+
 export interface Props {
     tours: Record<string, any>[];
 }
@@ -42,13 +44,18 @@ const tours = (Astro.props.tours ?? []).map((row) => {
             ? `$${rawPrice.toLocaleString('es-MX')} MXN`
             : String(rawPrice ?? '').trim();
 
+    const id = String(r['id'] ?? '');
+    const imagen = resolveTourImage(String(r['imagen'] ?? ''), id);
+
     return {
-        id: String(r['id'] ?? ''),
+        id,
         titulo: byLang(['titulo']),
         descripcion: byLang(['desc', 'descripcion']),
         duracion: String(r['duracion'] ?? ''),
         precio,
-        imagen: String(r['imagen'] ?? ''),
+        imagen: imagen.src,
+        imagenWidth: imagen.width,
+        imagenHeight: imagen.height,
         waLink: String(r['walink'] ?? ''),
     };
 });
@@ -69,6 +76,8 @@ const tours = (Astro.props.tours ?? []).map((row) => {
                         <img
                             src={tour.imagen}
                             alt={tour.titulo.es}
+                            width={tour.imagenWidth || 1200}
+                            height={tour.imagenHeight || 800}
                             loading="lazy"
                             decoding="async"
                             referrerpolicy="no-referrer"
@@ -116,7 +125,7 @@ const tours = (Astro.props.tours ?? []).map((row) => {
                             </div>
                         )}
 
-                        <a href={tour.waLink || "https://wa.me/524771668537"} target="_blank" class="ml-auto inline-flex items-center gap-2 bg-[#3D2C1E] hover:bg-[#A94438] text-white font-bold px-5 py-3 rounded-full border border-[#D4A373]/40 text-sm transition-all duration-300 shadow-md hover:scale-105 active:scale-95">
+                        <a href={tour.waLink || "https://wa.me/524771668537"} target="_blank" rel="noopener noreferrer" class="ml-auto inline-flex items-center gap-2 bg-[#3D2C1E] hover:bg-[#A94438] text-white font-bold px-5 py-3 rounded-full border border-[#D4A373]/40 text-sm transition-all duration-300 shadow-md hover:scale-105 active:scale-95">
                             <span data-i18n="btn-book">Reservar</span>
                             <svg class="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                         </a>

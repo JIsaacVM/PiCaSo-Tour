@@ -1,82 +1,79 @@
 ---
+import { videoImages } from '../data/local-images';
+
 // ───────────── FUNCIONES DE VIDEOS (Miniaturas y enlaces seguros + Textos de la Hoja) ─────────────
-function toursMarkup() {
+function thumb(id: keyof typeof videoImages, alt: string) {
+    const image = videoImages[id];
+    return `<img src="${image.src}" alt="${alt}" width="${image.width}" height="${image.height}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />`;
+}
+
+function toursMarkup(clone = false) {
+    const hidden = clone ? ' aria-hidden="true" inert' : '';
     return `
-        <div class="w-80 p-4 rounded-3xl border border-[#D4A373] shadow-lg flex-shrink-0" style="background-color: var(--card-bg);">
-            <a href="https://www.youtube.com/watch?v=AFqWovRMle4" target="_blank" class="block aspect-video rounded-2xl overflow-hidden mb-3 shadow-md relative group cursor-pointer">
-                <img src="https://img.youtube.com/vi/AFqWovRMle4/hqdefault.jpg" alt="Tour PiCaSo" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                <div class="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors">
-                    <div class="w-12 h-12 bg-[#A94438] text-white rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                        ▶
-                    </div>
+        <div${hidden} class="w-80 p-4 rounded-3xl border border-[#D4A373] shadow-lg flex-shrink-0" style="background-color: var(--card-bg);">
+            <a href="https://www.youtube.com/watch?v=AFqWovRMle4" target="_blank" rel="noopener noreferrer" class="block aspect-video rounded-2xl overflow-hidden mb-3 shadow-md relative group cursor-pointer">
+                ${thumb('AFqWovRMle4', 'Tour PiCaSo')}
+                <div class="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors" aria-hidden="true">
+                    <div class="w-12 h-12 bg-[#A94438] text-white rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">▶</div>
                 </div>
             </a>
-            <h4 class="font-bold text-sm px-1" style="color: var(--text-color);" data-i18n="video-title-1">Cargando...</h4>
+            <h3 class="font-bold text-sm px-1" style="color: var(--text-color);" data-i18n="video-title-1">Cargando...</h3>
             <span class="text-xs text-[#A94438] px-1 font-semibold" style="color: var(--subtext-color);" data-i18n="video-tag-1">Cargando...</span>
         </div>
-        <div class="w-80 p-4 rounded-3xl border border-[#D4A373] shadow-lg flex-shrink-0" style="background-color: var(--card-bg);">
-            <a href="https://www.youtube.com/watch?v=a6XiLD1tTQw" target="_blank" class="block aspect-video rounded-2xl overflow-hidden mb-3 shadow-md relative group cursor-pointer">
-                <img src="https://img.youtube.com/vi/a6XiLD1tTQw/hqdefault.jpg" alt="Rutas de México" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                <div class="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors">
-                    <div class="w-12 h-12 bg-[#A94438] text-white rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                        ▶
-                    </div>
+        <div${hidden} class="w-80 p-4 rounded-3xl border border-[#D4A373] shadow-lg flex-shrink-0" style="background-color: var(--card-bg);">
+            <a href="https://www.youtube.com/watch?v=a6XiLD1tTQw" target="_blank" rel="noopener noreferrer" class="block aspect-video rounded-2xl overflow-hidden mb-3 shadow-md relative group cursor-pointer">
+                ${thumb('a6XiLD1tTQw', 'Rutas de México')}
+                <div class="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors" aria-hidden="true">
+                    <div class="w-12 h-12 bg-[#A94438] text-white rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">▶</div>
                 </div>
             </a>
-            <h4 class="font-bold text-sm px-1" style="color: var(--text-color);" data-i18n="video-title-2">Cargando...</h4>
+            <h3 class="font-bold text-sm px-1" style="color: var(--text-color);" data-i18n="video-title-2">Cargando...</h3>
             <span class="text-xs text-[#A94438] px-1 font-semibold" style="color: var(--subtext-color);" data-i18n="video-tag-2">Cargando...</span>
         </div>
-        <div class="w-80 p-4 rounded-3xl border border-[#D4A373] shadow-lg flex-shrink-0" style="background-color: var(--card-bg);">
-            <a href="https://youtu.be/t5g6vgx4N-k" target="_blank" class="block aspect-video rounded-2xl overflow-hidden mb-3 shadow-md relative group cursor-pointer">
-                <img src="https://img.youtube.com/vi/t5g6vgx4N-k/hqdefault.jpg" alt="Testimonio Canadiense" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                <div class="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors">
-                    <div class="w-12 h-12 bg-[#A94438] text-white rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                        ▶
-                    </div>
+        <div${hidden} class="w-80 p-4 rounded-3xl border border-[#D4A373] shadow-lg flex-shrink-0" style="background-color: var(--card-bg);">
+            <a href="https://youtu.be/t5g6vgx4N-k" target="_blank" rel="noopener noreferrer" class="block aspect-video rounded-2xl overflow-hidden mb-3 shadow-md relative group cursor-pointer">
+                ${thumb('t5g6vgx4N-k', 'Testimonio Canadiense')}
+                <div class="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors" aria-hidden="true">
+                    <div class="w-12 h-12 bg-[#A94438] text-white rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">▶</div>
                 </div>
             </a>
-            <h4 class="font-bold text-sm px-1" style="color: var(--text-color);" data-i18n="video-title-3">Cargando...</h4>
+            <h3 class="font-bold text-sm px-1" style="color: var(--text-color);" data-i18n="video-title-3">Cargando...</h3>
             <span class="text-xs text-[#A94438] px-1 font-semibold" style="color: var(--subtext-color);" data-i18n="video-tag-3">Cargando...</span>
         </div>
     `;
 }
 
-function toursMarkupReverse() {
+function toursMarkupReverse(clone = false) {
+    const hidden = clone ? ' aria-hidden="true" inert' : '';
     return `
-        <div class="w-80 p-4 rounded-3xl border border-[#D4A373] shadow-lg flex-shrink-0" style="background-color: var(--card-bg);">
-            <a href="https://www.youtube.com/watch?v=a6XiLD1tTQw" target="_blank" class="block aspect-video rounded-2xl overflow-hidden mb-3 shadow-md relative group cursor-pointer">
-                <img src="https://img.youtube.com/vi/a6XiLD1tTQw/hqdefault.jpg" alt="Recorrido Talleres" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                <div class="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors">
-                    <div class="w-12 h-12 bg-[#A94438] text-white rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                        ▶
-                    </div>
+        <div${hidden} class="w-80 p-4 rounded-3xl border border-[#D4A373] shadow-lg flex-shrink-0" style="background-color: var(--card-bg);">
+            <a href="https://www.youtube.com/watch?v=a6XiLD1tTQw" target="_blank" rel="noopener noreferrer" class="block aspect-video rounded-2xl overflow-hidden mb-3 shadow-md relative group cursor-pointer">
+                ${thumb('a6XiLD1tTQw', 'Recorrido Talleres')}
+                <div class="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors" aria-hidden="true">
+                    <div class="w-12 h-12 bg-[#A94438] text-white rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">▶</div>
                 </div>
             </a>
-            <h4 class="font-bold text-sm px-1" style="color: var(--text-color);" data-i18n="video-title-4">Cargando...</h4>
+            <h3 class="font-bold text-sm px-1" style="color: var(--text-color);" data-i18n="video-title-4">Cargando...</h3>
             <span class="text-xs text-[#A94438] px-1 font-semibold" style="color: var(--subtext-color);" data-i18n="video-tag-4">Cargando...</span>
         </div>
-        <div class="w-80 p-4 rounded-3xl border border-[#D4A373] shadow-lg flex-shrink-0" style="background-color: var(--card-bg);">
-            <a href="https://www.youtube.com/watch?v=AFqWovRMle4" target="_blank" class="block aspect-video rounded-2xl overflow-hidden mb-3 shadow-md relative group cursor-pointer">
-                <img src="https://img.youtube.com/vi/AFqWovRMle4/hqdefault.jpg" alt="Testimonios" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                <div class="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors">
-                    <div class="w-12 h-12 bg-[#A94438] text-white rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                        ▶
-                    </div>
+        <div${hidden} class="w-80 p-4 rounded-3xl border border-[#D4A373] shadow-lg flex-shrink-0" style="background-color: var(--card-bg);">
+            <a href="https://www.youtube.com/watch?v=AFqWovRMle4" target="_blank" rel="noopener noreferrer" class="block aspect-video rounded-2xl overflow-hidden mb-3 shadow-md relative group cursor-pointer">
+                ${thumb('AFqWovRMle4', 'Testimonios')}
+                <div class="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors" aria-hidden="true">
+                    <div class="w-12 h-12 bg-[#A94438] text-white rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">▶</div>
                 </div>
             </a>
-            <h4 class="font-bold text-sm px-1" style="color: var(--text-color);" data-i18n="video-title-5">Cargando...</h4>
+            <h3 class="font-bold text-sm px-1" style="color: var(--text-color);" data-i18n="video-title-5">Cargando...</h3>
             <span class="text-xs text-[#A94438] px-1 font-semibold" style="color: var(--subtext-color);" data-i18n="video-tag-5">Cargando...</span>
         </div>
-        <div class="w-80 p-4 rounded-3xl border border-[#D4A373] shadow-lg flex-shrink-0" style="background-color: var(--card-bg);">
-            <a href="https://www.youtube.com/watch?v=a6XiLD1tTQw" target="_blank" class="block aspect-video rounded-2xl overflow-hidden mb-3 shadow-md relative group cursor-pointer">
-                <img src="https://img.youtube.com/vi/a6XiLD1tTQw/hqdefault.jpg" alt="Patrimonio y Calzado" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                <div class="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors">
-                    <div class="w-12 h-12 bg-[#A94438] text-white rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                        ▶
-                    </div>
+        <div${hidden} class="w-80 p-4 rounded-3xl border border-[#D4A373] shadow-lg flex-shrink-0" style="background-color: var(--card-bg);">
+            <a href="https://www.youtube.com/watch?v=a6XiLD1tTQw" target="_blank" rel="noopener noreferrer" class="block aspect-video rounded-2xl overflow-hidden mb-3 shadow-md relative group cursor-pointer">
+                ${thumb('a6XiLD1tTQw', 'Patrimonio y Calzado')}
+                <div class="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors" aria-hidden="true">
+                    <div class="w-12 h-12 bg-[#A94438] text-white rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">▶</div>
                 </div>
             </a>
-            <h4 class="font-bold text-sm px-1" style="color: var(--text-color);" data-i18n="video-title-6">Cargando...</h4>
+            <h3 class="font-bold text-sm px-1" style="color: var(--text-color);" data-i18n="video-title-6">Cargando...</h3>
             <span class="text-xs text-[#A94438] px-1 font-semibold" style="color: var(--subtext-color);" data-i18n="video-tag-6">Cargando...</span>
         </div>
     `;
@@ -104,23 +101,19 @@ const blogIds = [1, 2, 3, 4, 5, 6];
             <!-- Marquee 1: Izquierda a Derecha -->
             <div class="flex w-max animate-marquee space-x-6">
                 <Fragment set:html={toursMarkup()} />
-                <Fragment set:html={toursMarkup()} />
-                <Fragment set:html={toursMarkup()} />
-                <Fragment set:html={toursMarkup()} />
+                <Fragment set:html={toursMarkup(true)} />
             </div>
 
             <!-- Marquee 2: Derecha a Izquierda -->
             <div class="flex w-max animate-marquee-reverse space-x-6">
                 <Fragment set:html={toursMarkupReverse()} />
-                <Fragment set:html={toursMarkupReverse()} />
-                <Fragment set:html={toursMarkupReverse()} />
-                <Fragment set:html={toursMarkupReverse()} />
+                <Fragment set:html={toursMarkupReverse(true)} />
             </div>
 
         </div>
 
         <div class="text-center mt-12 reveal-on-scroll">
-            <a href="https://www.youtube.com/@picasotours3476/videos" target="_blank" class="inline-block border-2 border-[#A94438] text-[#A94438] hover:bg-[#A94438] hover:text-white font-bold px-8 py-3 rounded-full transition-colors duration-300 shadow-sm" data-i18n="btn-youtube">
+            <a href="https://www.youtube.com/@picasotours3476/videos" target="_blank" rel="noopener noreferrer" class="inline-block border-2 border-[#A94438] text-[#A94438] hover:bg-[#A94438] hover:text-white font-bold px-8 py-3 rounded-full transition-colors duration-300 shadow-sm" data-i18n="btn-youtube">
                 Ver más en YouTube
             </a>
         </div>
@@ -137,9 +130,9 @@ const blogIds = [1, 2, 3, 4, 5, 6];
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-start">
                 {blogIds.map((n) => (
                     <article class="blog-card relative flex flex-col bg-[#3D2C1E] p-7 rounded-3xl border border-[#5C4033] hover:border-[#D4A373] hover:shadow-2xl transition-all duration-300 reveal-on-scroll">
-                        <span class="absolute top-4 right-6 font-serif text-5xl font-bold text-[#D4A373]/15 select-none" aria-hidden="true">0{n}</span>
+                        <span class="absolute top-4 right-6 font-serif text-5xl font-bold text-[#D4A373]/60 select-none" aria-hidden="true">0{n}</span>
 
-                        <div class="text-xs font-bold text-[#A94438] mb-2 uppercase tracking-wide" data-i18n={`blog-tag-${n}`}>Cultura</div>
+                        <div class="text-xs font-bold text-[#E8B98F] mb-2 uppercase tracking-wide" data-i18n={`blog-tag-${n}`}>Cultura</div>
                         
                         <h3 class="text-xl font-bold mb-3 font-serif leading-snug" data-i18n={`blog-h-${n}`}>Título del artículo</h3>
                         

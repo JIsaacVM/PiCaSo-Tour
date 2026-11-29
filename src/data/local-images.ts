@@ -1,0 +1,73 @@
+export interface LocalImage {
+	src: string;
+	width: number;
+	height: number;
+}
+
+/** Imágenes de tours servidas localmente (las URLs de Facebook caducan y devuelven 403). */
+export const tourImages: Record<string, LocalImage> = {
+	'1': { src: '/img/tour-1.webp', width: 1400, height: 1050 },
+	'2': { src: '/img/tour-2.webp', width: 1200, height: 1029 },
+	'3': { src: '/img/tour-3.webp', width: 1400, height: 1204 },
+	'4': { src: '/img/tour-4.webp', width: 1280, height: 960 },
+	'5': { src: '/img/tour-5.webp', width: 1280, height: 960 },
+};
+
+/** Imágenes de la galería servidas localmente. */
+export const galleryImages: Record<string, LocalImage> = {
+	'1': { src: '/img/gallery-1.webp', width: 1400, height: 1050 },
+	'2': { src: '/img/gallery-2.webp', width: 1400, height: 1052 },
+	'3': { src: '/img/gallery-3.webp', width: 1400, height: 1204 },
+	'4': { src: '/img/gallery-4.webp', width: 1280, height: 960 },
+	'5': { src: '/img/gallery-5.webp', width: 1200, height: 1029 },
+	'6': { src: '/img/gallery-6.webp', width: 1400, height: 1050 },
+	'7': { src: '/img/gallery-7.webp', width: 1400, height: 1050 },
+	'8': { src: '/img/gallery-8.webp', width: 1400, height: 1052 },
+	'9': { src: '/img/gallery-9.webp', width: 1400, height: 1204 },
+	'10': { src: '/img/gallery-10.webp', width: 1280, height: 960 },
+	'11': { src: '/img/gallery-11.webp', width: 960, height: 1280 },
+	'12': { src: '/img/gallery-12.webp', width: 1280, height: 960 },
+};
+
+/** Miniaturas de YouTube servidas localmente (evita dependencias externas). */
+export const videoImages: Record<string, LocalImage> = {
+	AFqWovRMle4: { src: '/img/video-AFqWovRMle4.webp', width: 480, height: 360 },
+	a6XiLD1tTQw: { src: '/img/video-a6XiLD1tTQw.webp', width: 480, height: 360 },
+	't5g6vgx4N-k': { src: '/img/video-t5g6vgx4N-k.webp', width: 480, height: 360 },
+};
+
+export const heroPoster: LocalImage = {
+	src: '/img/video-hero.webp',
+	width: 640,
+	height: 360,
+};
+
+export const logoImage: LocalImage = {
+	src: '/img/logo-picaso-tour.webp',
+	width: 200,
+	height: 200,
+};
+
+const FALLBACK_TOUR = tourImages['1'];
+const FALLBACK_GALLERY = galleryImages['7'];
+
+/**
+ * Prefiere la versión local de una imagen. Si llega una URL nueva de Facebook
+ * que todavía no se ha descargado, usa un recurso local para no provocar 403.
+ */
+export function resolveLocalImage(
+	raw: string,
+	map: Record<string, LocalImage>,
+	id: string,
+	fallback: LocalImage,
+): LocalImage {
+	return map[id] ?? (/fbcdn\.net/.test(raw) ? fallback : { src: raw, width: 0, height: 0 });
+}
+
+export function resolveTourImage(raw: string, id: string): LocalImage {
+	return resolveLocalImage(raw, tourImages, id, FALLBACK_TOUR);
+}
+
+export function resolveGalleryImage(raw: string, id: string): LocalImage {
+	return resolveLocalImage(raw, galleryImages, id, FALLBACK_GALLERY);
+}

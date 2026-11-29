@@ -3,7 +3,7 @@
 
         <nav class="h-16 md:h-18 px-4 md:px-6 flex items-center justify-between gap-2 backdrop-blur-md border border-[#D4A373]/50 shadow-xl transition-all duration-300 rounded-full" style="background-color: var(--nav-bg);">
             <a href="#inicio" class="shrink-0 hover:opacity-80 transition-opacity">
-                <img src="/img/logo-picaso-tour.webp" alt="PiCaSo Tours" class="w-14 md:w-20">
+                <img src="/img/logo-picaso-tour.webp" alt="PiCaSo Tours" width="200" height="200" loading="eager" fetchpriority="low" decoding="async" class="w-14 md:w-20">
             </a>
 
             <!-- Menú de escritorio -->
@@ -17,18 +17,18 @@
             </ul>
 
             <div class="flex items-center gap-2 md:gap-3">
-                <select id="langSelect" class="hover:opacity-85 border border-[#D4A373] px-2.5 md:px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-200 cursor-pointer focus:outline-none shadow-sm" style="background-color: var(--card-bg); color: var(--text-color);">
+                <select id="langSelect" aria-label="Seleccionar idioma" class="hover:opacity-85 border border-[#D4A373] px-2.5 md:px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-200 cursor-pointer focus:outline-none shadow-sm" style="background-color: var(--card-bg); color: var(--text-color);">
                     <option value="es">🇲🇽 ES</option>
                     <option value="en">🇺🇸 EN</option>
                     <option value="fr">🇫🇷 FR</option>
                     <option value="jp">🇯🇵 JP</option>
                 </select>
 
-                <button id="themeToggle" class="w-9 h-9 border border-[#D4A373] rounded-full flex items-center justify-center text-xs font-bold transition-all hover:scale-105 cursor-pointer shadow-sm" style="background-color: var(--card-bg); color: var(--text-color);" title="Cambiar Tema">
+                <button id="themeToggle" type="button" aria-label="Cambiar tema" class="w-9 h-9 border border-[#D4A373] rounded-full flex items-center justify-center text-xs font-bold transition-all hover:scale-105 cursor-pointer shadow-sm" style="background-color: var(--card-bg); color: var(--text-color);" title="Cambiar Tema">
                     🌙
                 </button>
 
-                <a href="https://wa.me/524771668537" target="_blank" class="hidden sm:inline-block bg-[#A94438] hover:bg-[#82322A] text-white font-bold px-5 py-2 rounded-full text-xs transition-all duration-300 shadow-md hover:scale-105 active:scale-95" data-i18n="btn-book-nav">
+                <a href="https://wa.me/524771668537" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-block bg-[#A94438] hover:bg-[#82322A] text-white font-bold px-5 py-2 rounded-full text-xs transition-all duration-300 shadow-md hover:scale-105 active:scale-95" data-i18n="btn-book-nav">
                     Reservar
                 </a>
 
@@ -51,7 +51,7 @@
                 <li><a href="#blog" class="block py-3 px-4 rounded-xl hover:bg-[#D4A373]/20 hover:text-[#A94438] transition-colors" data-i18n="nav-blog">Blog</a></li>
             </ul>
 
-            <a href="https://wa.me/524771668537" target="_blank" class="sm:hidden mt-3 block text-center bg-[#A94438] hover:bg-[#82322A] text-white font-bold px-5 py-3 rounded-full text-sm transition-all duration-300 shadow-md active:scale-95" data-i18n="btn-book-nav">
+            <a href="https://wa.me/524771668537" target="_blank" rel="noopener noreferrer" class="sm:hidden mt-3 block text-center bg-[#A94438] hover:bg-[#82322A] text-white font-bold px-5 py-3 rounded-full text-sm transition-all duration-300 shadow-md active:scale-95" data-i18n="btn-book-nav">
                 Reservar
             </a>
         </div>
