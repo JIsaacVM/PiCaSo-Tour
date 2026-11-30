@@ -96,11 +96,12 @@ const items = rows.map((row, i) => {
         {items.map((item, index) => (
             <button
                 type="button"
+                aria-label={`Ampliar foto de galería: ${item.titulo.es || `Foto ${index + 1} de PiCaSo Tours`}`}
                 style={`--reveal-delay: ${(index % 4) * 100}ms;`}
                 class={`gallery-item group relative block w-full h-full rounded-2xl md:rounded-3xl overflow-hidden shadow-lg cursor-zoom-in text-left reveal-on-scroll ${item.spans}`}>
                 <img
                     src={item.img}
-                    alt={item.titulo.es}
+                    alt={item.titulo.es || `Foto ${index + 1} de la galería de PiCaSo Tours`}
                     width={item.imgWidth || 1200}
                     height={item.imgHeight || 800}
                     loading="lazy"

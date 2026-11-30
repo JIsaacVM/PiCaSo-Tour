@@ -10,6 +10,32 @@ interface Props {
 
 const { translations } = Astro.props;
 const text = (key: string, lang = 'es'): string => translations[key]?.[lang] ?? '';
+
+/** Lee un valor del Sheet aunque venga como texto plano o como objeto localized. */
+const sheetValue = (key: string): string => {
+	const value = translations[key];
+	if (typeof value === 'string') return value;
+	if (value && typeof value === 'object') {
+		return value.es ?? value.en ?? value.fr ?? value.jp ?? '';
+	}
+	return '';
+};
+
+const isYouTubeId = (value: string): boolean => /^[A-Za-z0-9_-]{11}$/.test(value);
+
+/**
+ * Hasta 8 IDs desde `video-id-1..8`. Si el Sheet no responde, responde tarde o
+ * trae menos de 8 claves, se conservan los 8 videos reales de respaldo.
+ */
+const resolvedVideos = videos.map((video, index) => {
+	const fromSheet = sheetValue(`video-id-${index + 1}`).trim();
+	const id = isYouTubeId(fromSheet) ? fromSheet : video.id;
+
+	return { ...video, id, href: `https://www.youtube.com/watch?v=${id}` };
+});
+const topVideos = resolvedVideos.slice(0, 4);
+const bottomVideos = resolvedVideos.slice(4, 8);
+
 const logo = logoImage;
 const channelUrl = 'https://www.youtube.com/@picasotours3476/videos';
 const fadeMask =
@@ -55,13 +81,25 @@ const fadeMask =
 			<!-- Capa inferior (z-10): dos filas a contramarcha que pasan por debajo de la tarjeta -->
 			<div class="w-full z-10 flex flex-col gap-5">
 				<div class={`marquee-viewport w-full overflow-hidden ${fadeMask}`}>
-					<div class="marquee-track marquee-ltr hover:[animation-play-state:paused] flex w-max gap-5 py-3">
-						{[0, 1].map((copy) => (
-							<div class="flex gap-5" aria-hidden={copy === 1 ? 'true' : undefined} inert={copy === 1 ? true : undefined}>
-								{videos.map((video) => (
-									<article class="w-72 sm:w-80 p-4 rounded-3xl border border-[#E5DEC9] bg-white/90 shadow-lg flex-shrink-0">
+					<div class="marquee-track marquee-ltr hover:[animation-play-state:paused] flex w-max py-3" data-video-row="top">
+						{[0, 1, 2, 3].map((copy) => (
+							<div class="flex gap-5 pr-5" aria-hidden={copy > 0 ? 'true' : undefined} inert={copy > 0 ? true : undefined}>
+								{topVideos.map((video) => (
+									<article class="w-72 sm:w-80 p-4 rounded-3xl border border-[#E5DEC9] bg-white/90 shadow-lg flex-shrink-0" data-video-id={video.id}>
 										<a href={video.href} target="_blank" rel="noopener noreferrer" class="block aspect-video rounded-2xl overflow-hidden mb-3 shadow-md relative group cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]" aria-label={`${text(video.titleKey)}: ver en YouTube`}>
-											<img src={video.image.src} alt={`Miniatura del video ${text(video.titleKey)}`} width={video.image.width} height={video.image.height} loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+											<img
+												src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
+												alt={`Miniatura del video ${text(video.titleKey)}`}
+												width="480"
+												height="360"
+												loading="lazy"
+												decoding="async"
+												referrerpolicy="no-referrer"
+												data-video-id={video.id}
+												data-fallback={video.image.src}
+												onerror="this.onerror=null;this.src=this.dataset.fallback;"
+												class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+											/>
 											<span class="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors" aria-hidden="true">
 												<span class="w-12 h-12 bg-[#A94438] text-white rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">▶</span>
 											</span>
@@ -76,13 +114,25 @@ const fadeMask =
 				</div>
 
 				<div class={`marquee-viewport w-full overflow-hidden ${fadeMask}`}>
-					<div class="marquee-track marquee-rtl hover:[animation-play-state:paused] flex w-max gap-5 py-3">
-						{[0, 1].map((copy) => (
-							<div class="flex gap-5" aria-hidden={copy === 1 ? 'true' : undefined} inert={copy === 1 ? true : undefined}>
-								{videos.slice().reverse().map((video) => (
-									<article class="w-72 sm:w-80 p-4 rounded-3xl border border-[#E5DEC9] bg-white/90 shadow-lg flex-shrink-0">
+					<div class="marquee-track marquee-rtl hover:[animation-play-state:paused] flex w-max py-3" data-video-row="bottom">
+						{[0, 1, 2, 3].map((copy) => (
+							<div class="flex gap-5 pr-5" aria-hidden={copy > 0 ? 'true' : undefined} inert={copy > 0 ? true : undefined}>
+								{bottomVideos.slice().reverse().map((video) => (
+									<article class="w-72 sm:w-80 p-4 rounded-3xl border border-[#E5DEC9] bg-white/90 shadow-lg flex-shrink-0" data-video-id={video.id}>
 										<a href={video.href} target="_blank" rel="noopener noreferrer" class="block aspect-video rounded-2xl overflow-hidden mb-3 shadow-md relative group cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]" aria-label={`${text(video.titleKey)}: ver en YouTube`}>
-											<img src={video.image.src} alt={`Miniatura del video ${text(video.titleKey)}`} width={video.image.width} height={video.image.height} loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+											<img
+												src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
+												alt={`Miniatura del video ${text(video.titleKey)}`}
+												width="480"
+												height="360"
+												loading="lazy"
+												decoding="async"
+												referrerpolicy="no-referrer"
+												data-video-id={video.id}
+												data-fallback={video.image.src}
+												onerror="this.onerror=null;this.src=this.dataset.fallback;"
+												class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+											/>
 											<span class="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors" aria-hidden="true">
 												<span class="w-12 h-12 bg-[#A94438] text-white rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">▶</span>
 											</span>

@@ -3,38 +3,22 @@ import { heroPoster } from '../data/local-images';
 ---
 
 <section id="inicio" class="relative pt-32 pb-24 md:pt-48 md:pb-40 px-6 flex items-center justify-center min-h-[90vh] overflow-hidden">
-	<!-- Poster ligero y prioritario: sostiene el LCP mientras arranca el video. -->
-	<img
-		src={heroPoster.src}
-		alt=""
-		aria-hidden="true"
-		width={heroPoster.width}
-		height={heroPoster.height}
-		loading="eager"
-		fetchpriority="high"
-		decoding="async"
-		class="absolute inset-0 z-0 w-full h-full object-cover pointer-events-none"
-	/>
-
-	<!-- Video local en autoplay silenciado y bucle continuo, detrás del texto. -->
+	<!-- Video local: es la única capa visual de fondo. -->
 	<video
+		src="/hero-picaso.mp4"
 		autoplay
-		loop
 		muted
+		loop
 		playsinline
-		preload="metadata"
+		preload="auto"
 		poster={heroPoster.src}
-		fetchpriority="high"
 		aria-hidden="true"
 		tabindex="-1"
-		class="absolute inset-0 z-0 object-cover w-full h-full pointer-events-none"
-	>
-		<source src="/video/hero-loop.webm" type="video/webm" />
-	</video>
+		class="absolute inset-0 w-full h-full object-cover pointer-events-none"
+	></video>
 
-	<!-- Capa oscura para garantizar contraste WCAG AA del título. -->
-	<div class="pointer-events-none absolute inset-0 z-[1] bg-black/40"></div>
-	<div class="pointer-events-none absolute inset-0 z-[1]" style="background: linear-gradient(to bottom, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.15) 50%, rgba(0,0,0,0.35) 100%);"></div>
+	<!-- Overlay sutil para mantener legible el texto sobre el video. -->
+	<div class="pointer-events-none absolute inset-0 z-[1] bg-black/35"></div>
 
 	<div class="max-w-4xl mx-auto text-center relative z-10 reveal-on-scroll">
 		<span class="inline-block bg-[#3D2C1E] text-white text-xs font-bold px-4 py-1.5 rounded-full mb-6 uppercase tracking-widest shadow-lg" data-i18n="hero-badge">

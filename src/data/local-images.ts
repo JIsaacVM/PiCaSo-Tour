@@ -34,6 +34,13 @@ export const videoImages: Record<string, LocalImage> = {
 	AFqWovRMle4: { src: '/img/video-AFqWovRMle4.webp', width: 480, height: 360 },
 	a6XiLD1tTQw: { src: '/img/video-a6XiLD1tTQw.webp', width: 480, height: 360 },
 	't5g6vgx4N-k': { src: '/img/video-t5g6vgx4N-k.webp', width: 480, height: 360 },
+	zgn3PxpEWZY: { src: '/img/video-zgn3PxpEWZY.webp', width: 480, height: 360 },
+	kJrbJ3U6BkI: { src: '/img/video-kJrbJ3U6BkI.webp', width: 480, height: 360 },
+	N1sUPNqQMFQ: { src: '/img/video-N1sUPNqQMFQ.webp', width: 480, height: 360 },
+	CY45SyblVIY: { src: '/img/video-CY45SyblVIY.webp', width: 480, height: 360 },
+	gIkzqL90n8M: { src: '/img/video-gIkzqL90n8M.webp', width: 480, height: 360 },
+	'Rr-TvlykWlM': { src: '/img/video-Rr-TvlykWlM.webp', width: 480, height: 360 },
+	UPHAJLKBrIA: { src: '/img/video-UPHAJLKBrIA.webp', width: 480, height: 360 },
 };
 
 export const heroPoster: LocalImage = {

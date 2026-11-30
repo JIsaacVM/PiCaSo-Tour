@@ -43,6 +43,7 @@ const whatsappHref = `https://wa.me/524771668537?text=${encodeURIComponent(whats
 		<title>{title}</title>
 		<meta name="description" content={description} />
 		<meta name="generator" content={Astro.generator} />
+		<link rel="preconnect" href="https://i.ytimg.com" crossorigin />
 		{preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
 
 		<!-- Preloader: se retira en DOMContentLoaded (tope de seguridad 500 ms). -->

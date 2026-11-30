@@ -35,14 +35,16 @@
 		U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* Cada fila repite 4 veces el mismo grupo; desplazar un grupo (-25%) mantiene
+   el bucle continuo incluso en pantallas anchas. */
 @keyframes marqueeLeftToRight {
-    from { transform: translateX(-50%); }
+    from { transform: translateX(-25%); }
     to { transform: translateX(0); }
 }
 
 @keyframes marqueeRightToLeft {
     from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
+    to { transform: translateX(-25%); }
 }
 
 .marquee-track {
@@ -76,12 +78,12 @@
 }
 
 .marquee-ltr {
-    animation: marqueeLeftToRight 45s linear infinite;
+    animation: marqueeLeftToRight 30s linear infinite;
     animation-play-state: paused;
 }
 
 .marquee-rtl {
-    animation: marqueeRightToLeft 45s linear infinite;
+    animation: marqueeRightToLeft 30s linear infinite;
     animation-play-state: paused;
 }
 

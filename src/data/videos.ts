@@ -8,19 +8,25 @@ export interface VideoItem {
 	image: LocalImage;
 }
 
+/**
+ * Los 8 videos reales de PiCaSo Tours. Se renderizan en el servidor aunque el
+ * Google Sheet no responda (o responda tarde): el componente reemplaza cada ID
+ * por `video-id-1..8` cuando el Sheet sí los entrega.
+ */
 const ids = [
 	't5g6vgx4N-k',
-	'a6XiLD1tTQw',
-	'AFqWovRMle4',
-	'a6XiLD1tTQw',
-	'AFqWovRMle4',
-	'a6XiLD1tTQw',
+	'zgn3PxpEWZY',
+	'kJrbJ3U6BkI',
+	'N1sUPNqQMFQ',
+	'CY45SyblVIY',
+	'gIkzqL90n8M',
+	'Rr-TvlykWlM',
+	'UPHAJLKBrIA',
 ];
 
-/** Videos de respaldo: se renderizan en el servidor aunque el Sheet no responda. */
 export const videos: VideoItem[] = ids.map((id, index) => {
 	const n = index + 1;
-	const image: LocalImage = videoImages[id] ?? videoImages.AFqWovRMle4;
+	const image: LocalImage = videoImages[id] ?? videoImages['t5g6vgx4N-k'];
 
 	return {
 		id,
