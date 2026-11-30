@@ -1,0 +1,101 @@
+---
+const commitments = [1, 2, 3, 4, 5];
+
+const titles = [
+	'Resaltar la identidad local',
+	'Preservar el entorno natural',
+	'Fomentar las compras locales',
+	'Empoderar a las comunidades',
+	'Mejorar los ecosistemas',
+];
+
+const descriptions = [
+	'Diseñamos experiencias que buscan dar valor a la historia, la cultura, los oficios y el saber hacer que distinguen a cada destino.',
+	'Nos comprometemos a promover el respeto por la naturaleza y a trabajar para reducir los impactos negativos de nuestras actividades.',
+	'Buscamos impulsar el consumo de productos y servicios locales, para favorecer a productores, artesanos y negocios de los destinos.',
+	'Queremos fortalecer la participación de las comunidades locales y abrir oportunidades para que compartan sus conocimientos y se beneficien del turismo.',
+	'Aspiramos a ir más allá de la conservación, contribuyendo a la recuperación y mejora de los ecosistemas.',
+];
+
+// Trazos lineales sencillos: identidad, naturaleza, compras, comunidad y ecosistemas.
+const icons = [
+	'M12 3.2a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM5.5 20a6.5 6.5 0 0 1 13 0M3 8.5l1.6-1.6M21 8.5l-1.6-1.6',
+	'M20 4C10 4 4 9 4 16a4 4 0 0 0 4 4c7 0 12-6 12-16ZM4 20c3-5 7-8 12-10',
+	'M5 8h14l-1.2 12H6.2L5 8ZM9 9V6.5a3 3 0 0 1 6 0V9',
+	'M9 7.5a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2ZM17.5 9a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM3.5 19a5.5 5.5 0 0 1 11 0M15 14.5a4.5 4.5 0 0 1 5.5 4.5',
+	'M3 19h18M4 16l5-6 4 4 3-4 4 6M17.5 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z',
+];
+
+// 3 tarjetas arriba (2/6 cada una) y 2 abajo (3/6 cada una), sin huecos.
+const spans = [
+	'md:col-span-2',
+	'md:col-span-2',
+	'md:col-span-2',
+	'md:col-span-3',
+	'md:col-span-3',
+];
+
+// Cascada escalonada al entrar; se reinicia al salir porque el retardo solo
+// se aplica en el estado visible (ver .reveal-on-scroll en global.css).
+const delays = [0, 100, 200, 100, 200];
+---
+
+<section id="compromisos" class="py-20 px-6 md:py-28">
+	<div class="max-w-6xl mx-auto">
+		<div class="text-center max-w-3xl mx-auto mb-12 reveal-on-scroll">
+			<span class="inline-block bg-[#3D2C1E] text-white text-xs font-bold px-4 py-1.5 rounded-full mb-6 uppercase tracking-widest shadow-lg" data-i18n="commit-badge">
+				Turismo regenerativo
+			</span>
+			<h2 class="text-4xl md:text-5xl font-bold mb-6 leading-tight font-serif" style="color: var(--text-color);" data-i18n="commit-title">
+				Viajar para dejar una huella positiva
+			</h2>
+			<p class="text-lg md:text-xl leading-relaxed font-light" style="color: var(--subtext-color);" data-i18n="commit-intro">
+				En PiCaSo Tours nos comprometemos a diseñar experiencias turísticas sostenibles y regenerativas. Queremos que cada recorrido cuide lo que hace único a cada destino y contribuya al bienestar de su gente y su naturaleza.
+			</p>
+		</div>
+
+		<div class="grid grid-cols-1 md:grid-cols-6 gap-6">
+			{commitments.map((n) => (
+				<article
+					class={`commit-card group relative flex flex-col bg-white/90 border border-[#E5DEC9] p-7 rounded-2xl shadow-md hover:-translate-y-1.5 hover:shadow-xl transition-all duration-300 reveal-on-scroll ${spans[n - 1]}`}
+					style={`--reveal-delay: ${delays[n - 1]}ms;`}
+				>
+					<div class="flex items-center gap-3 mb-4">
+						<span class="w-10 h-10 rounded-full bg-[#4A3B32] text-[#F8F5F0] font-serif font-bold text-sm flex items-center justify-center shrink-0 shadow-sm">
+							0{n}
+						</span>
+						<svg
+							class="w-5 h-5 text-[#8A6A4F] group-hover:text-[#A94438] transition-colors duration-300"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.8"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+							focusable="false"
+						>
+							<path d={icons[n - 1]} />
+						</svg>
+					</div>
+					<h3 class="text-xl md:text-2xl font-bold mb-3 font-serif text-[#A94438]" data-i18n={`commit-${n}-title`}>
+						{titles[n - 1]}
+					</h3>
+					<p class="text-sm md:text-base leading-relaxed font-light text-[#5C4033]" data-i18n={`commit-${n}-desc`}>
+						{descriptions[n - 1]}
+					</p>
+				</article>
+			))}
+		</div>
+
+		<div class="mt-10 p-8 rounded-2xl bg-[#EBE5DC]/60 border border-[#D8CEBE] text-center reveal-on-scroll dark:bg-[#2A2018] dark:border-[#5C4033]" style="--reveal-delay: 200ms;">
+			<p class="text-lg md:text-xl leading-relaxed font-medium mb-8 text-[#3D2C1E] dark:text-[#F5F0E8]" data-i18n="commit-close">
+				Construyamos juntos un turismo sostenible y regenerativo. Tú también puedes participar: respeta y mejora los lugares que visitas, valora el trabajo de quienes te reciben y elige productos locales.
+			</p>
+			<a href="#experiencias" class="inline-flex items-center gap-2 bg-[#A94438] hover:bg-[#82322A] text-white font-bold px-8 py-4 rounded-2xl transition-all duration-300 shadow-xl hover:scale-105 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#82322A]">
+				<span data-i18n="commit-cta">Conoce nuestras experiencias</span>
+				<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+			</a>
+		</div>
+	</div>
+</section>

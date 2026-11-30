@@ -1,220 +1,209 @@
 ---
-import { videoImages } from '../data/local-images';
+import { logoImage } from '../data/local-images';
+import { videos } from '../data/videos';
+import { blogArticles } from '../data/blog';
+import VerifiedReviews from './VerifiedReviews.astro';
 
-// ───────────── FUNCIONES DE VIDEOS (Miniaturas y enlaces seguros + Textos de la Hoja) ─────────────
-function thumb(id: keyof typeof videoImages, alt: string) {
-    const image = videoImages[id];
-    return `<img src="${image.src}" alt="${alt}" width="${image.width}" height="${image.height}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />`;
+interface Props {
+	translations: Record<string, any>;
 }
 
-function toursMarkup(clone = false) {
-    const hidden = clone ? ' aria-hidden="true" inert' : '';
-    return `
-        <div${hidden} class="w-80 p-4 rounded-3xl border border-[#D4A373] shadow-lg flex-shrink-0" style="background-color: var(--card-bg);">
-            <a href="https://www.youtube.com/watch?v=AFqWovRMle4" target="_blank" rel="noopener noreferrer" class="block aspect-video rounded-2xl overflow-hidden mb-3 shadow-md relative group cursor-pointer">
-                ${thumb('AFqWovRMle4', 'Tour PiCaSo')}
-                <div class="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors" aria-hidden="true">
-                    <div class="w-12 h-12 bg-[#A94438] text-white rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">▶</div>
-                </div>
-            </a>
-            <h3 class="font-bold text-sm px-1" style="color: var(--text-color);" data-i18n="video-title-1">Cargando...</h3>
-            <span class="text-xs text-[#A94438] px-1 font-semibold" style="color: var(--subtext-color);" data-i18n="video-tag-1">Cargando...</span>
-        </div>
-        <div${hidden} class="w-80 p-4 rounded-3xl border border-[#D4A373] shadow-lg flex-shrink-0" style="background-color: var(--card-bg);">
-            <a href="https://www.youtube.com/watch?v=a6XiLD1tTQw" target="_blank" rel="noopener noreferrer" class="block aspect-video rounded-2xl overflow-hidden mb-3 shadow-md relative group cursor-pointer">
-                ${thumb('a6XiLD1tTQw', 'Rutas de México')}
-                <div class="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors" aria-hidden="true">
-                    <div class="w-12 h-12 bg-[#A94438] text-white rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">▶</div>
-                </div>
-            </a>
-            <h3 class="font-bold text-sm px-1" style="color: var(--text-color);" data-i18n="video-title-2">Cargando...</h3>
-            <span class="text-xs text-[#A94438] px-1 font-semibold" style="color: var(--subtext-color);" data-i18n="video-tag-2">Cargando...</span>
-        </div>
-        <div${hidden} class="w-80 p-4 rounded-3xl border border-[#D4A373] shadow-lg flex-shrink-0" style="background-color: var(--card-bg);">
-            <a href="https://youtu.be/t5g6vgx4N-k" target="_blank" rel="noopener noreferrer" class="block aspect-video rounded-2xl overflow-hidden mb-3 shadow-md relative group cursor-pointer">
-                ${thumb('t5g6vgx4N-k', 'Testimonio Canadiense')}
-                <div class="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors" aria-hidden="true">
-                    <div class="w-12 h-12 bg-[#A94438] text-white rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">▶</div>
-                </div>
-            </a>
-            <h3 class="font-bold text-sm px-1" style="color: var(--text-color);" data-i18n="video-title-3">Cargando...</h3>
-            <span class="text-xs text-[#A94438] px-1 font-semibold" style="color: var(--subtext-color);" data-i18n="video-tag-3">Cargando...</span>
-        </div>
-    `;
-}
-
-function toursMarkupReverse(clone = false) {
-    const hidden = clone ? ' aria-hidden="true" inert' : '';
-    return `
-        <div${hidden} class="w-80 p-4 rounded-3xl border border-[#D4A373] shadow-lg flex-shrink-0" style="background-color: var(--card-bg);">
-            <a href="https://www.youtube.com/watch?v=a6XiLD1tTQw" target="_blank" rel="noopener noreferrer" class="block aspect-video rounded-2xl overflow-hidden mb-3 shadow-md relative group cursor-pointer">
-                ${thumb('a6XiLD1tTQw', 'Recorrido Talleres')}
-                <div class="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors" aria-hidden="true">
-                    <div class="w-12 h-12 bg-[#A94438] text-white rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">▶</div>
-                </div>
-            </a>
-            <h3 class="font-bold text-sm px-1" style="color: var(--text-color);" data-i18n="video-title-4">Cargando...</h3>
-            <span class="text-xs text-[#A94438] px-1 font-semibold" style="color: var(--subtext-color);" data-i18n="video-tag-4">Cargando...</span>
-        </div>
-        <div${hidden} class="w-80 p-4 rounded-3xl border border-[#D4A373] shadow-lg flex-shrink-0" style="background-color: var(--card-bg);">
-            <a href="https://www.youtube.com/watch?v=AFqWovRMle4" target="_blank" rel="noopener noreferrer" class="block aspect-video rounded-2xl overflow-hidden mb-3 shadow-md relative group cursor-pointer">
-                ${thumb('AFqWovRMle4', 'Testimonios')}
-                <div class="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors" aria-hidden="true">
-                    <div class="w-12 h-12 bg-[#A94438] text-white rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">▶</div>
-                </div>
-            </a>
-            <h3 class="font-bold text-sm px-1" style="color: var(--text-color);" data-i18n="video-title-5">Cargando...</h3>
-            <span class="text-xs text-[#A94438] px-1 font-semibold" style="color: var(--subtext-color);" data-i18n="video-tag-5">Cargando...</span>
-        </div>
-        <div${hidden} class="w-80 p-4 rounded-3xl border border-[#D4A373] shadow-lg flex-shrink-0" style="background-color: var(--card-bg);">
-            <a href="https://www.youtube.com/watch?v=a6XiLD1tTQw" target="_blank" rel="noopener noreferrer" class="block aspect-video rounded-2xl overflow-hidden mb-3 shadow-md relative group cursor-pointer">
-                ${thumb('a6XiLD1tTQw', 'Patrimonio y Calzado')}
-                <div class="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors" aria-hidden="true">
-                    <div class="w-12 h-12 bg-[#A94438] text-white rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">▶</div>
-                </div>
-            </a>
-            <h3 class="font-bold text-sm px-1" style="color: var(--text-color);" data-i18n="video-title-6">Cargando...</h3>
-            <span class="text-xs text-[#A94438] px-1 font-semibold" style="color: var(--subtext-color);" data-i18n="video-tag-6">Cargando...</span>
-        </div>
-    `;
-}
-
-// Generamos los 6 IDs para las tarjetas del Blog / Cultura Zapatera
-const blogIds = [1, 2, 3, 4, 5, 6];
+const { translations } = Astro.props;
+const text = (key: string, lang = 'es'): string => translations[key]?.[lang] ?? '';
+const logo = logoImage;
+const channelUrl = 'https://www.youtube.com/@picasotours3476/videos';
+const fadeMask =
+	'[mask-image:linear-gradient(to_right,black_85%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,black_85%,transparent_100%)]';
 ---
 
 <div>
-    <!-- Testimonios con Videos en Marquee Infinito -->
-    <section id="testimonios" class="py-24 px-6 overflow-hidden">
-        <div class="text-center max-w-2xl mx-auto mb-16 reveal-on-scroll">
-            <h2 class="text-4xl md:text-5xl font-bold mb-4 font-serif" style="color: var(--text-color);" data-i18n="test-title">Testimonios y Videos</h2>
-            <p class="font-light" style="color: var(--subtext-color);" data-i18n="test-subtitle">Vive a través de los videos oficiales lo que nuestros visitantes experimentan en la Ruta PiCaSo.</p>
-        </div>
+	<!-- Testimonios y YouTube: marquee a ancho completo con tarjeta fija a la izquierda -->
+	<section id="testimonios" class="relative w-full py-16 px-6 overflow-hidden">
+		<div class="text-center max-w-2xl mx-auto mb-12 reveal-on-scroll">
+			<h2 class="text-4xl md:text-5xl font-bold mb-4 font-serif" style="color: var(--text-color);" data-i18n="test-title">Testimonios y Videos</h2>
+			<p class="font-light" style="color: var(--subtext-color);" data-i18n="test-subtitle">Vive a través de los videos oficiales lo que nuestros visitantes experimentan en la Ruta PiCaSo.</p>
+		</div>
 
-        <!-- Contenedor de Marquesinas -->
-        <div class="flex flex-col gap-6 relative w-full overflow-hidden py-4">
-            
-            <!-- Desvanecidos laterales -->
-            <div class="absolute top-0 bottom-0 left-0 w-24 bg-gradient-to-r from-[var(--bg-color)] to-transparent z-10 pointer-events-none"></div>
-            <div class="absolute top-0 bottom-0 right-0 w-24 bg-gradient-to-l from-[var(--bg-color)] to-transparent z-10 pointer-events-none"></div>
+		<div class="md:-mx-6">
+		<div class="relative w-full overflow-hidden py-4">
+			<!-- Capa superior (z-30): tarjeta del canal, fija en escritorio y centrada en móvil -->
+			<div class="relative z-30 mx-auto w-full max-w-md md:absolute md:left-0 md:top-0 md:bottom-0 md:mx-0 md:w-[34%] md:max-w-none md:min-h-[380px] lg:w-[30%] flex flex-col items-center justify-center gap-6 rounded-l-none rounded-r-3xl border-0 bg-[#FDFBF7] p-8 shadow-[12px_0_30px_-10px_rgba(0,0,0,0.06)]" style="background-color: var(--bg-color, #FDFBF7);">
+				<div class="p-4 rounded-full bg-white border border-[#E5DEC9] shadow-sm shrink-0">
+					<img
+						src={logo.src}
+						alt="Logotipo de PiCaSo Tours"
+						width={logo.width}
+						height={logo.height}
+						loading="lazy"
+						decoding="async"
+						class="w-36 md:w-44 h-auto object-contain"
+					/>
+				</div>
+				<a
+					href={channelUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="rounded-full w-full max-w-[260px] py-3.5 px-6 bg-[#B94A3E] hover:bg-[#9E3B30] text-white font-semibold shadow-md flex items-center justify-center gap-2.5 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9E3B30]"
+				>
+					<svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+						<path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15V9l5.2 3-5.2 3Z" />
+					</svg>
+					<span data-i18n="btn-youtube">Mira más en YouTube</span>
+				</a>
+			</div>
 
-            <!-- Marquee 1: Izquierda a Derecha -->
-            <div class="flex w-max animate-marquee space-x-6">
-                <Fragment set:html={toursMarkup()} />
-                <Fragment set:html={toursMarkup(true)} />
-            </div>
+			<!-- Capa inferior (z-10): dos filas a contramarcha que pasan por debajo de la tarjeta -->
+			<div class="w-full z-10 flex flex-col gap-5">
+				<div class={`marquee-viewport w-full overflow-hidden ${fadeMask}`}>
+					<div class="marquee-track marquee-ltr hover:[animation-play-state:paused] flex w-max gap-5 py-3">
+						{[0, 1].map((copy) => (
+							<div class="flex gap-5" aria-hidden={copy === 1 ? 'true' : undefined} inert={copy === 1 ? true : undefined}>
+								{videos.map((video) => (
+									<article class="w-72 sm:w-80 p-4 rounded-3xl border border-[#E5DEC9] bg-white/90 shadow-lg flex-shrink-0">
+										<a href={video.href} target="_blank" rel="noopener noreferrer" class="block aspect-video rounded-2xl overflow-hidden mb-3 shadow-md relative group cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]" aria-label={`${text(video.titleKey)}: ver en YouTube`}>
+											<img src={video.image.src} alt={`Miniatura del video ${text(video.titleKey)}`} width={video.image.width} height={video.image.height} loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+											<span class="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors" aria-hidden="true">
+												<span class="w-12 h-12 bg-[#A94438] text-white rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">▶</span>
+											</span>
+										</a>
+										<h3 class="font-bold text-sm px-1 text-[#241C15]" data-i18n={video.titleKey}>{text(video.titleKey)}</h3>
+										<span class="text-xs text-[#A94438] px-1 font-semibold" data-i18n={video.tagKey}>{text(video.tagKey)}</span>
+									</article>
+								))}
+							</div>
+						))}
+					</div>
+				</div>
 
-            <!-- Marquee 2: Derecha a Izquierda -->
-            <div class="flex w-max animate-marquee-reverse space-x-6">
-                <Fragment set:html={toursMarkupReverse()} />
-                <Fragment set:html={toursMarkupReverse(true)} />
-            </div>
+				<div class={`marquee-viewport w-full overflow-hidden ${fadeMask}`}>
+					<div class="marquee-track marquee-rtl hover:[animation-play-state:paused] flex w-max gap-5 py-3">
+						{[0, 1].map((copy) => (
+							<div class="flex gap-5" aria-hidden={copy === 1 ? 'true' : undefined} inert={copy === 1 ? true : undefined}>
+								{videos.slice().reverse().map((video) => (
+									<article class="w-72 sm:w-80 p-4 rounded-3xl border border-[#E5DEC9] bg-white/90 shadow-lg flex-shrink-0">
+										<a href={video.href} target="_blank" rel="noopener noreferrer" class="block aspect-video rounded-2xl overflow-hidden mb-3 shadow-md relative group cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]" aria-label={`${text(video.titleKey)}: ver en YouTube`}>
+											<img src={video.image.src} alt={`Miniatura del video ${text(video.titleKey)}`} width={video.image.width} height={video.image.height} loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+											<span class="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors" aria-hidden="true">
+												<span class="w-12 h-12 bg-[#A94438] text-white rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">▶</span>
+											</span>
+										</a>
+										<h3 class="font-bold text-sm px-1 text-[#241C15]" data-i18n={video.titleKey}>{text(video.titleKey)}</h3>
+										<span class="text-xs text-[#A94438] px-1 font-semibold" data-i18n={video.tagKey}>{text(video.tagKey)}</span>
+									</article>
+								))}
+							</div>
+						))}
+					</div>
+				</div>
+			</div>
+		</div>
+		</div>
 
-        </div>
+		<VerifiedReviews />
+	</section>
 
-        <div class="text-center mt-12 reveal-on-scroll">
-            <a href="https://www.youtube.com/@picasotours3476/videos" target="_blank" rel="noopener noreferrer" class="inline-block border-2 border-[#A94438] text-[#A94438] hover:bg-[#A94438] hover:text-white font-bold px-8 py-3 rounded-full transition-colors duration-300 shadow-sm" data-i18n="btn-youtube">
-                Ver más en YouTube
-            </a>
-        </div>
-    </section>
+	<!-- Blog / Cultura Zapatera -->
+	<section id="blog" class="py-24 px-6 bg-[#241C15] text-white">
+		<div class="max-w-6xl mx-auto">
+			<div class="text-center max-w-2xl mx-auto mb-16 reveal-on-scroll">
+				<h2 class="text-4xl md:text-5xl font-bold mb-4 font-serif text-[#FDFBF7]" data-i18n="blog-title">Cultura Zapatera</h2>
+				<p class="text-[#D4A373] font-light" data-i18n="blog-subtitle">Artículos y curiosidades sobre la industria legendaria de León.</p>
+			</div>
 
-    <!-- Blog / Cultura Zapatera (6 Cards con Acordeón Independiente) -->
-    <section id="blog" class="py-24 px-6 bg-[#241C15] text-white">
-        <div class="max-w-6xl mx-auto">
-            <div class="text-center max-w-2xl mx-auto mb-16 reveal-on-scroll">
-                <h2 class="text-4xl md:text-5xl font-bold mb-4 font-serif text-[#FDFBF7]" data-i18n="blog-title">Cultura Zapatera</h2>
-                <p class="text-[#D4A373] font-light" data-i18n="blog-subtitle">Artículos y curiosidades sobre la industria legendaria de León.</p>
-            </div>
-            
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-start">
-                {blogIds.map((n) => (
-                    <article class="blog-card relative flex flex-col bg-[#3D2C1E] p-7 rounded-3xl border border-[#5C4033] hover:border-[#D4A373] hover:shadow-2xl transition-all duration-300 reveal-on-scroll">
-                        <span class="absolute top-4 right-6 font-serif text-5xl font-bold text-[#D4A373]/60 select-none" aria-hidden="true">0{n}</span>
+			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-start">
+				{blogArticles.map((article, index) => (
+					<article class="blog-card relative flex flex-col bg-[#3D2C1E] p-6 rounded-3xl border border-[#5C4033] hover:border-[#D4A373] hover:shadow-2xl transition-all duration-300 reveal-on-scroll" style={`--reveal-delay: ${(index % 3) * 100}ms;`}>
+						<span class="absolute top-4 right-6 font-serif text-5xl font-bold text-[#D4A373]/60 select-none" aria-hidden="true">0{article.n}</span>
 
-                        <div class="text-xs font-bold text-[#E8B98F] mb-2 uppercase tracking-wide" data-i18n={`blog-tag-${n}`}>Cultura</div>
-                        
-                        <h3 class="text-xl font-bold mb-3 font-serif leading-snug" data-i18n={`blog-h-${n}`}>Título del artículo</h3>
-                        
-                        <div class="blog-text-container">
-                            <p class="text-sm text-gray-300 mb-4 blog-preview" data-i18n={`blog-p-${n}`}>Cargando contenido...</p>
-                            <div class="blog-full-content">
-                                <p class="text-sm text-gray-300 mb-4 pt-1 border-t border-[#5C4033]/50" data-i18n={`blog-full-${n}`}>Cargando información completa...</p>
-                            </div>
-                        </div>
+						<img
+							src={article.image.src}
+							alt={article.alt}
+							width={article.image.width}
+							height={article.image.height}
+							loading="lazy"
+							decoding="async"
+							class="w-full h-40 object-cover rounded-2xl mb-5 shadow-md"
+						/>
 
-                        <button type="button" class="blog-toggle-btn mt-auto self-start text-[#D4A373] font-bold text-sm hover:underline flex items-center gap-1 cursor-pointer pt-2">
-                            <span class="btn-text">Ver más</span>
-                            <svg class="w-4 h-4 transition-transform duration-300 chevron-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                            </svg>
-                        </button>
-                    </article>
-                ))}
-            </div>
-        </div>
-    </section>
+						<div class="text-xs font-bold text-[#E8B98F] mb-2 uppercase tracking-wide blog-tag" data-i18n={article.tagKey}>{text(article.tagKey)}</div>
+						<h3 class="text-xl font-bold mb-3 font-serif leading-snug blog-title" data-i18n={article.titleKey}>{text(article.titleKey)}</h3>
+						<p class="text-sm text-gray-300 mb-5 blog-preview" data-i18n={article.previewKey}>{text(article.previewKey)}</p>
+
+						<!-- Texto completo: se traduce igual que el resto y alimenta el modal. -->
+						<div class="hidden blog-full" data-i18n={article.fullKey}>{text(article.fullKey)}</div>
+
+						<button
+							type="button"
+							class="blog-open-btn mt-auto self-start text-[#D4A373] font-bold text-sm hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A373] cursor-pointer pt-2"
+							data-i18n="blog-read-more">Ver más</button>
+					</article>
+				))}
+			</div>
+		</div>
+	</section>
 </div>
 
+<!-- Modal de lectura de Cultura Zapatera -->
+<dialog id="blog-modal" class="backdrop:bg-black/85 bg-[#3D2C1E] text-white p-0 m-auto max-w-[95vw] md:max-w-3xl max-h-[92vh] rounded-3xl border border-[#D4A373] shadow-2xl" aria-labelledby="blog-modal-title">
+	<div class="relative grid grid-cols-1 md:grid-cols-[220px_1fr] gap-0 md:gap-6 p-4 md:p-6">
+		<button id="blog-modal-close" type="button" aria-label="Cerrar" class="absolute top-3 right-3 z-10 w-10 h-10 rounded-full bg-[#FDFBF7] text-[#241C15] font-bold shadow-lg hover:bg-[#D4A373] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A373]">✕</button>
+		<img id="blog-modal-img" src="" alt="" width="480" height="360" loading="lazy" decoding="async" class="w-full h-48 md:h-full object-cover rounded-2xl" />
+		<div class="pt-4 md:pt-0 md:pr-8">
+			<span id="blog-modal-tag" class="text-xs font-bold text-[#E8B98F] uppercase tracking-wide"></span>
+			<h3 id="blog-modal-title" class="text-2xl md:text-3xl font-bold font-serif mt-2 mb-4"></h3>
+			<p id="blog-modal-text" class="text-sm md:text-base text-gray-200 leading-relaxed max-h-[45vh] overflow-y-auto"></p>
+		</div>
+	</div>
+</dialog>
+
 <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        // Control de acordeón independiente y fluido para las tarjetas de Cultura Zapatera
-        const cards = document.querySelectorAll('.blog-card');
+	const blogDialog = document.getElementById('blog-modal') as HTMLDialogElement | null;
+	const modalImg = document.getElementById('blog-modal-img') as HTMLImageElement | null;
+	const modalTag = document.getElementById('blog-modal-tag');
+	const modalTitle = document.getElementById('blog-modal-title');
+	const modalText = document.getElementById('blog-modal-text');
+	const modalClose = document.getElementById('blog-modal-close');
 
-        cards.forEach((card) => {
-            const btn = card.querySelector('.blog-toggle-btn');
-            const btnText = card.querySelector('.btn-text');
-            const chevron = card.querySelector('.chevron-icon');
+	document.querySelectorAll<HTMLButtonElement>('.blog-open-btn').forEach((btn) => {
+		btn.addEventListener('click', () => {
+			const card = btn.closest('.blog-card');
+			const img = card?.querySelector('img');
+			if (!blogDialog || !card || !img) return;
 
-            if (btn) {
-                btn.addEventListener('click', () => {
-                    const isOpen = card.classList.contains('expanded');
+			if (modalImg) {
+				modalImg.src = img.getAttribute('src') ?? '';
+				modalImg.alt = img.getAttribute('alt') ?? '';
+				modalImg.width = Number(img.getAttribute('width')) || 480;
+				modalImg.height = Number(img.getAttribute('height')) || 360;
+			}
+			if (modalTag) modalTag.textContent = card.querySelector('.blog-tag')?.textContent ?? '';
+			if (modalTitle) modalTitle.textContent = card.querySelector('.blog-title')?.textContent ?? '';
+			if (modalText) modalText.textContent = card.querySelector('.blog-full')?.textContent ?? '';
 
-                    cards.forEach((otherCard) => {
-                        if (otherCard !== card) {
-                            otherCard.classList.remove('expanded');
-                            const otherBtnText = otherCard.querySelector('.btn-text');
-                            const otherChevron = otherCard.querySelector('.chevron-icon');
-                            if (otherBtnText) otherBtnText.textContent = 'Ver más';
-                            if (otherChevron) (otherChevron as HTMLElement).style.transform = 'rotate(0deg)';
-                        }
-                    });
+			blogDialog.showModal();
+			modalClose?.focus();
+		});
+	});
 
-                    if (isOpen) {
-                        card.classList.remove('expanded');
-                        if (btnText) btnText.textContent = 'Ver más';
-                        if (chevron) (chevron as HTMLElement).style.transform = 'rotate(0deg)';
-                    } else {
-                        card.classList.add('expanded');
-                        if (btnText) btnText.textContent = 'Ver menos';
-                        if (chevron) (chevron as HTMLElement).style.transform = 'rotate(180deg)';
-                    }
-                });
-            }
-        });
-    });
+	modalClose?.addEventListener('click', () => blogDialog?.close());
+	blogDialog?.addEventListener('click', (event) => {
+		if (event.target === blogDialog) blogDialog.close();
+	});
 </script>
 
-<style is:global>
-    /* Estilos de transición para el acordeón aislado de las tarjetas */
-    .blog-card {
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-    }
-    
-    .blog-text-container {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .blog-full-content {
-        max-height: 0;
-        opacity: 0;
-        overflow: hidden;
-        transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease-in-out;
-    }
-
-    .blog-card.expanded .blog-full-content {
-        max-height: 350px;
-        opacity: 1;
-    }
-</style>
+<script>
+	// El marquee solo se anima cuando sus filas están en pantalla; al salir se
+	// pausa para no consumir composición durante el scroll ni en la carga.
+	const marqueeViewports = document.querySelectorAll<HTMLElement>('.marquee-viewport');
+	if (marqueeViewports.length && 'IntersectionObserver' in window) {
+		const marqueeObserver = new IntersectionObserver(
+			(entries) => {
+				entries.forEach((entry) => {
+					entry.target.classList.toggle('is-active', entry.isIntersecting);
+				});
+			},
+			{ root: null, rootMargin: '0px', threshold: 0 },
+		);
+		marqueeViewports.forEach((viewport) => marqueeObserver.observe(viewport));
+	}
+</script>

@@ -48,6 +48,16 @@ export const logoImage: LocalImage = {
 	height: 200,
 };
 
+/** Devuelve una copia redimensionada ya generada en public/img. */
+export function imageVariant(image: LocalImage, width: number): LocalImage {
+	const base = image.src.replace(/\.webp$/, '');
+	return {
+		src: `${base}-${width}.webp`,
+		width,
+		height: Math.round((image.height * width) / image.width),
+	};
+}
+
 const FALLBACK_TOUR = tourImages['1'];
 const FALLBACK_GALLERY = galleryImages['7'];
 

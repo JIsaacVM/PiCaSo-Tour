@@ -1,0 +1,60 @@
+---
+const reviews = [1, 2, 3];
+
+const names = [
+	'Mariana G.',
+	'James H.',
+	'Camille D.',
+];
+
+const places = [
+	'Ciudad de México, México',
+	'Toronto, Canadá',
+	'Lyon, Francia',
+];
+
+const tours = [
+	'Ruta PiCaSo',
+	'León Bike Tour',
+	'Día de Aventura en los Panales',
+];
+
+const texts = [
+	'Una experiencia increíble: conocimos talleres que no aparecen en las guías y salimos con otra mirada sobre el cuero y el calzado leonés.',
+	'Recorrer la ciudad en bicicleta con guías locales fue el mejor plan. La cebadina final y el taller de marroquinería hicieron el día perfecto.',
+	'La Sierra de Lobos es impresionante y la atención del equipo fue excelente en todo momento. Una aventura segura, bonita y muy bien organizada.',
+];
+---
+
+<section class="max-w-6xl mx-auto mt-20" aria-labelledby="reviews-title">
+	<div class="text-center mb-10 reveal-on-scroll">
+		<h3 id="reviews-title" class="text-2xl md:text-3xl font-bold font-serif" style="color: var(--text-color);" data-i18n="reviews-title">
+			Testimonios verificados
+		</h3>
+		<p class="mt-2 text-sm" style="color: var(--subtext-color);" data-i18n="reviews-subtitle">
+			Viajeros que ya vivieron nuestras experiencias
+		</p>
+	</div>
+
+	<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+		{reviews.map((n) => (
+			<figure class="h-full rounded-3xl border border-[#D4A373] shadow-md p-6 reveal-on-scroll" style={`background-color: var(--card-bg); --reveal-delay: ${((n - 1) % 3) * 100}ms;`}>
+				<div class="flex gap-0.5 mb-4" role="img" aria-label="5 de 5 estrellas" data-i18n-aria-label="reviews-stars">
+					{[1, 2, 3, 4, 5].map(() => (
+						<svg class="w-4 h-4 text-[#A94438]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+							<path d="M12 2.5 15 8l6 .9-4.4 4.3 1 6.1L12 16.5 6.4 19.3l1-6.1L3 8.9 9 8l3-5.5Z" />
+						</svg>
+					))}
+				</div>
+				<blockquote class="text-sm leading-relaxed font-light" style="color: var(--subtext-color);" data-i18n={`review-${n}-text`}>
+					{texts[n - 1]}
+				</blockquote>
+				<figcaption class="mt-5 pt-4 border-t border-[#D4A373]/50 text-xs">
+					<span class="block font-bold font-serif text-base" style="color: var(--text-color);" data-i18n={`review-${n}-name`}>{names[n - 1]}</span>
+					<span class="block" style="color: var(--subtext-color);" data-i18n={`review-${n}-place`}>{places[n - 1]}</span>
+					<span class="block mt-1 font-semibold text-[#A94438]" data-i18n={`review-${n}-tour`}>{tours[n - 1]}</span>
+				</figcaption>
+			</figure>
+		))}
+	</div>
+</section>

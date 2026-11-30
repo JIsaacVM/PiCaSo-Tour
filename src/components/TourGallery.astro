@@ -93,9 +93,10 @@ const items = rows.map((row, i) => {
     </div>
 
     <div class="grid grid-cols-2 md:grid-cols-4 auto-rows-[150px] md:auto-rows-[220px] grid-flow-dense gap-3 md:gap-4 max-w-7xl mx-auto">
-        {items.map((item) => (
+        {items.map((item, index) => (
             <button
                 type="button"
+                style={`--reveal-delay: ${(index % 4) * 100}ms;`}
                 class={`gallery-item group relative block w-full h-full rounded-2xl md:rounded-3xl overflow-hidden shadow-lg cursor-zoom-in text-left reveal-on-scroll ${item.spans}`}>
                 <img
                     src={item.img}

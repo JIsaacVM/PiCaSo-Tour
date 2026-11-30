@@ -1,5 +1,6 @@
 ---
 import { resolveTourImage } from '../data/local-images';
+import { getExperienceById, whatsappLink } from '../data/experiences';
 
 export interface Props {
     tours: Record<string, any>[];
@@ -46,17 +47,25 @@ const tours = (Astro.props.tours ?? []).map((row) => {
 
     const id = String(r['id'] ?? '');
     const imagen = resolveTourImage(String(r['imagen'] ?? ''), id);
+    const local = getExperienceById(id);
+
+    // Las experiencias base del cliente tienen prioridad sobre el Sheet.
+    const titulo = local?.titulo ?? byLang(['titulo']);
+    const descripcion = local?.descripcion ?? byLang(['desc', 'descripcion']);
+    const categoria = local?.categoria;
 
     return {
         id,
-        titulo: byLang(['titulo']),
-        descripcion: byLang(['desc', 'descripcion']),
+        slug: local?.slug,
+        titulo,
+        descripcion,
+        categoria,
         duracion: String(r['duracion'] ?? ''),
         precio,
         imagen: imagen.src,
         imagenWidth: imagen.width,
         imagenHeight: imagen.height,
-        waLink: String(r['walink'] ?? ''),
+        waLink: whatsappLink(titulo.es),
     };
 });
 ---
@@ -67,8 +76,8 @@ const tours = (Astro.props.tours ?? []).map((row) => {
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
-        {tours.map((tour) => (
-            <article class="group relative flex flex-col rounded-3xl border border-[#D4A373] overflow-hidden shadow-xl hover:shadow-2xl hover:border-[#A94438] hover:-translate-y-2 transition-all duration-500 reveal-on-scroll" style="background-color: var(--bg-color);">
+        {tours.map((tour, index) => (
+            <article class="group relative flex flex-col rounded-3xl border border-[#D4A373] overflow-hidden shadow-xl hover:shadow-2xl hover:border-[#A94438] hover:-translate-y-2 transition-all duration-500 reveal-on-scroll" style={`background-color: var(--bg-color); --reveal-delay: ${(index % 3) * 100}ms;`}>
 
                 <!-- Imagen con costura de piel -->
                 <div class="relative h-64 overflow-hidden bg-[#EED9C4]">
@@ -96,16 +105,32 @@ const tours = (Astro.props.tours ?? []).map((row) => {
                             {tour.duracion}
                         </span>
                     )}
+
+                    {tour.categoria && (
+                        <span class="absolute top-6 right-6 max-w-[55%] truncate bg-[#3D2C1E] text-[#F5EBE1] text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full border border-[#D4A373]/60 shadow-md"
+                            data-es={tour.categoria.es}
+                            data-en={tour.categoria.en}
+                            data-fr={tour.categoria.fr}
+                            data-jp={tour.categoria.jp}>
+                            {tour.categoria.es}
+                        </span>
+                    )}
                 </div>
 
                 <!-- Contenido -->
                 <div class="flex flex-col flex-grow p-6 md:p-7">
-                    <h3 class="text-2xl md:text-[1.7rem] font-bold leading-tight mb-3 font-serif tour-title" style="color: var(--text-color);"
-                        data-es={tour.titulo.es}
-                        data-en={tour.titulo.en}
-                        data-fr={tour.titulo.fr}
-                        data-jp={tour.titulo.jp}>
-                        {tour.titulo.es}
+                    <h3 class="text-2xl md:text-[1.7rem] font-bold leading-tight mb-3 font-serif tour-title" style="color: var(--text-color);">
+                        <a
+                            href={tour.slug ? `/experiencias/${tour.slug}` : tour.waLink}
+                            target={tour.slug ? undefined : '_blank'}
+                            rel={tour.slug ? undefined : 'noopener noreferrer'}
+                            class="hover:text-[#A94438] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438] transition-colors"
+                            data-es={tour.titulo.es}
+                            data-en={tour.titulo.en}
+                            data-fr={tour.titulo.fr}
+                            data-jp={tour.titulo.jp}>
+                            {tour.titulo.es}
+                        </a>
                     </h3>
 
                     <p class="text-sm leading-relaxed font-light line-clamp-4 mb-6 tour-desc" style="color: var(--subtext-color);"
@@ -115,6 +140,12 @@ const tours = (Astro.props.tours ?? []).map((row) => {
                         data-jp={tour.descripcion.jp}>
                         {tour.descripcion.es}
                     </p>
+
+                    {tour.slug && (
+                        <a href={`/experiencias/${tour.slug}`} class="mb-5 self-start text-sm font-bold text-[#A94438] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]" data-i18n="exp-details">
+                            Ver experiencia
+                        </a>
+                    )}
 
                     <!-- Pie: precio + reservar -->
                     <div class="mt-auto pt-5 border-t-2 border-dashed border-[#D4A373]/60 flex items-center justify-between gap-3">

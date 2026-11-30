@@ -1,0 +1,27 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { legalI18nKeys, mergeTranslations } from '../data/site-content';
+
+const translations = mergeTranslations({});
+---
+
+<Layout
+	title="Términos de Reserva | PiCaSo Tours"
+	description="Condiciones básicas para reservar las experiencias de PiCaSo Tours en León, Guanajuato."
+	translations={translations}
+	i18nKeys={legalI18nKeys}
+	home={false}
+>
+	<section class="max-w-4xl mx-auto px-6 py-20 md:py-28">
+		<span class="inline-block bg-[#3D2C1E] text-white text-xs font-bold px-4 py-1.5 rounded-full mb-6 uppercase tracking-widest">PiCaSo Tours</span>
+		<h1 class="text-4xl md:text-5xl font-bold mb-6 font-serif" style="color: var(--text-color);" data-i18n="legal-terms-title">Términos de Reserva</h1>
+		<p class="text-lg md:text-xl leading-relaxed mb-8" style="color: var(--subtext-color);" data-i18n="legal-terms-lead">
+			Al reservar con PiCaSo Tours aceptas las condiciones básicas de operación de nuestras experiencias.
+		</p>
+		<div class="rounded-3xl border border-[#D4A373] p-8 shadow-md" style="background-color: var(--card-bg);">
+			<p class="leading-relaxed" style="color: var(--subtext-color);" data-i18n="legal-terms-text">
+				Las reservas se confirman por WhatsApp y dependen de disponibilidad. Las cancelaciones con más de 48 horas de anticipación no generan cargo; las cancelaciones tardías pueden sujetarse a los costos ya comprometidos con proveedores. Los itinerarios pueden ajustarse por condiciones climáticas o de seguridad, priorizando siempre el bienestar de los visitantes y las comunidades locales.
+			</p>
+		</div>
+	</section>
+</Layout>

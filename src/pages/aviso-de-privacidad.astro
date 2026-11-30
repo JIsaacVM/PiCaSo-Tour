@@ -1,0 +1,27 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { legalI18nKeys, mergeTranslations } from '../data/site-content';
+
+const translations = mergeTranslations({});
+---
+
+<Layout
+	title="Aviso de Privacidad | PiCaSo Tours"
+	description="Conoce cómo PiCaSo Tours protege y utiliza la información que compartes al reservar o contactarnos."
+	translations={translations}
+	i18nKeys={legalI18nKeys}
+	home={false}
+>
+	<section class="max-w-4xl mx-auto px-6 py-20 md:py-28">
+		<span class="inline-block bg-[#3D2C1E] text-white text-xs font-bold px-4 py-1.5 rounded-full mb-6 uppercase tracking-widest">PiCaSo Tours</span>
+		<h1 class="text-4xl md:text-5xl font-bold mb-6 font-serif" style="color: var(--text-color);" data-i18n="legal-privacy-title">Aviso de Privacidad</h1>
+		<p class="text-lg md:text-xl leading-relaxed mb-8" style="color: var(--subtext-color);" data-i18n="legal-privacy-lead">
+			PiCaSo Tours respeta tu privacidad y protege la información que nos compartes al reservar una experiencia o contactarnos.
+		</p>
+		<div class="rounded-3xl border border-[#D4A373] p-8 shadow-md" style="background-color: var(--card-bg);">
+			<p class="leading-relaxed" style="color: var(--subtext-color);" data-i18n="legal-privacy-text">
+				Los datos que recibimos se usan únicamente para gestionar reservas, responder consultas y mejorar tu experiencia. No los vendemos ni los compartimos con terceros ajenos a la operación turística. Puedes solicitar acceso, corrección o eliminación de tu información escribiéndonos por WhatsApp al 477 166 8537.
+			</p>
+		</div>
+	</section>
+</Layout>

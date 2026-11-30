@@ -1,19 +1,34 @@
+---
+import { imageVariant, logoImage } from '../data/local-images';
+
+interface Props {
+	home?: boolean;
+}
+
+const { home = true } = Astro.props;
+const href = (section: string) => (home ? `#${section}` : `/#${section}`);
+const logo = imageVariant(logoImage, 160);
+const whatsappMessage = 'Hola PiCaSo Tours, me gustaría información sobre sus experiencias...';
+const whatsappHref = `https://wa.me/524771668537?text=${encodeURIComponent(whatsappMessage)}`;
+---
+
 <header class="fixed top-3 md:top-6 left-0 w-full z-40 px-3 md:px-6 pointer-events-none">
     <div id="navWrapper" class="relative max-w-6xl w-full mx-auto pointer-events-auto">
 
         <nav class="h-16 md:h-18 px-4 md:px-6 flex items-center justify-between gap-2 backdrop-blur-md border border-[#D4A373]/50 shadow-xl transition-all duration-300 rounded-full" style="background-color: var(--nav-bg);">
-            <a href="#inicio" class="shrink-0 hover:opacity-80 transition-opacity">
-                <img src="/img/logo-picaso-tour.webp" alt="PiCaSo Tours" width="200" height="200" loading="eager" fetchpriority="low" decoding="async" class="w-14 md:w-20">
+            <a href={href('inicio')} class="shrink-0 hover:opacity-80 transition-opacity">
+                <img src={logo.src} alt="PiCaSo Tours" width={logo.width} height={logo.height} loading="eager" fetchpriority="low" decoding="async" class="h-14 md:h-16 w-auto object-contain">
             </a>
 
             <!-- Menú de escritorio -->
-            <ul class="hidden lg:flex items-center lg:space-x-4 xl:space-x-6 text-sm font-semibold" style="color: var(--subtext-color);">
-                <li><a href="#inicio" class="hover:text-[#A94438] transition-colors" data-i18n="nav-inicio">Inicio</a></li>
-                <li><a href="#nosotros" class="hover:text-[#A94438] transition-colors" data-i18n="nav-nosotros">Quiénes Somos</a></li>
-                <li><a href="#experiencias" class="hover:text-[#A94438] transition-colors" data-i18n="nav-experiencias">Experiencias</a></li>
-                <li><a href="#galeria" class="hover:text-[#A94438] transition-colors" data-i18n="nav-galeria">Galería</a></li>
-                <li><a href="#testimonios" class="hover:text-[#A94438] transition-colors" data-i18n="nav-testimonios">Testimonios</a></li>
-                <li><a href="#blog" class="hover:text-[#A94438] transition-colors" data-i18n="nav-blog">Blog</a></li>
+            <ul class="hidden lg:flex items-center lg:space-x-3 xl:space-x-5 text-sm font-semibold" style="color: var(--subtext-color);">
+                <li><a href={href('inicio')} class="hover:text-[#A94438] transition-colors" data-i18n="nav-inicio">Inicio</a></li>
+                <li><a href={href('nosotros')} class="hover:text-[#A94438] transition-colors" data-i18n="nav-nosotros">Quiénes Somos</a></li>
+                <li><a href={href('compromisos')} class="hover:text-[#A94438] transition-colors" data-i18n="nav-compromisos">Compromisos</a></li>
+                <li><a href={href('experiencias')} class="hover:text-[#A94438] transition-colors" data-i18n="nav-experiencias">Experiencias</a></li>
+                <li><a href={href('galeria')} class="hover:text-[#A94438] transition-colors" data-i18n="nav-galeria">Galería</a></li>
+                <li><a href={href('testimonios')} class="hover:text-[#A94438] transition-colors" data-i18n="nav-testimonios">Testimonios</a></li>
+                <li><a href={href('blog')} class="hover:text-[#A94438] transition-colors" data-i18n="nav-blog">Blog</a></li>
             </ul>
 
             <div class="flex items-center gap-2 md:gap-3">
@@ -28,7 +43,7 @@
                     🌙
                 </button>
 
-                <a href="https://wa.me/524771668537" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-block bg-[#A94438] hover:bg-[#82322A] text-white font-bold px-5 py-2 rounded-full text-xs transition-all duration-300 shadow-md hover:scale-105 active:scale-95" data-i18n="btn-book-nav">
+                <a href={whatsappHref} target="_blank" rel="noopener noreferrer" class="hidden sm:inline-block bg-[#A94438] hover:bg-[#82322A] text-white font-bold px-5 py-2 rounded-full text-xs transition-all duration-300 shadow-md hover:scale-105 active:scale-95" data-i18n="btn-book-nav">
                     Reservar
                 </a>
 
@@ -43,15 +58,16 @@
         <!-- Menú desplegable (móvil y tablet) -->
         <div id="mobileMenu" class="hidden lg:hidden absolute left-0 right-0 top-full mt-2 rounded-3xl border border-[#D4A373]/50 shadow-xl p-4" style="background-color: var(--card-bg);">
             <ul class="flex flex-col text-base font-semibold" style="color: var(--text-color);">
-                <li><a href="#inicio" class="block py-3 px-4 rounded-xl hover:bg-[#D4A373]/20 hover:text-[#A94438] transition-colors" data-i18n="nav-inicio">Inicio</a></li>
-                <li><a href="#nosotros" class="block py-3 px-4 rounded-xl hover:bg-[#D4A373]/20 hover:text-[#A94438] transition-colors" data-i18n="nav-nosotros">Quiénes Somos</a></li>
-                <li><a href="#experiencias" class="block py-3 px-4 rounded-xl hover:bg-[#D4A373]/20 hover:text-[#A94438] transition-colors" data-i18n="nav-experiencias">Experiencias</a></li>
-                <li><a href="#galeria" class="block py-3 px-4 rounded-xl hover:bg-[#D4A373]/20 hover:text-[#A94438] transition-colors" data-i18n="nav-galeria">Galería</a></li>
-                <li><a href="#testimonios" class="block py-3 px-4 rounded-xl hover:bg-[#D4A373]/20 hover:text-[#A94438] transition-colors" data-i18n="nav-testimonios">Testimonios</a></li>
-                <li><a href="#blog" class="block py-3 px-4 rounded-xl hover:bg-[#D4A373]/20 hover:text-[#A94438] transition-colors" data-i18n="nav-blog">Blog</a></li>
+                <li><a href={href('inicio')} class="block py-3 px-4 rounded-xl hover:bg-[#D4A373]/20 hover:text-[#A94438] transition-colors" data-i18n="nav-inicio">Inicio</a></li>
+                <li><a href={href('nosotros')} class="block py-3 px-4 rounded-xl hover:bg-[#D4A373]/20 hover:text-[#A94438] transition-colors" data-i18n="nav-nosotros">Quiénes Somos</a></li>
+                <li><a href={href('compromisos')} class="block py-3 px-4 rounded-xl hover:bg-[#D4A373]/20 hover:text-[#A94438] transition-colors" data-i18n="nav-compromisos">Compromisos</a></li>
+                <li><a href={href('experiencias')} class="block py-3 px-4 rounded-xl hover:bg-[#D4A373]/20 hover:text-[#A94438] transition-colors" data-i18n="nav-experiencias">Experiencias</a></li>
+                <li><a href={href('galeria')} class="block py-3 px-4 rounded-xl hover:bg-[#D4A373]/20 hover:text-[#A94438] transition-colors" data-i18n="nav-galeria">Galería</a></li>
+                <li><a href={href('testimonios')} class="block py-3 px-4 rounded-xl hover:bg-[#D4A373]/20 hover:text-[#A94438] transition-colors" data-i18n="nav-testimonios">Testimonios</a></li>
+                <li><a href={href('blog')} class="block py-3 px-4 rounded-xl hover:bg-[#D4A373]/20 hover:text-[#A94438] transition-colors" data-i18n="nav-blog">Blog</a></li>
             </ul>
 
-            <a href="https://wa.me/524771668537" target="_blank" rel="noopener noreferrer" class="sm:hidden mt-3 block text-center bg-[#A94438] hover:bg-[#82322A] text-white font-bold px-5 py-3 rounded-full text-sm transition-all duration-300 shadow-md active:scale-95" data-i18n="btn-book-nav">
+            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" class="sm:hidden mt-3 block text-center bg-[#A94438] hover:bg-[#82322A] text-white font-bold px-5 py-3 rounded-full text-sm transition-all duration-300 shadow-md active:scale-95" data-i18n="btn-book-nav">
                 Reservar
             </a>
         </div>

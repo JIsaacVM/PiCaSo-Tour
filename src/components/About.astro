@@ -1,39 +1,55 @@
+---
+const values = [
+	{ es: 'Pasión', en: 'Passion', fr: 'Passion', jp: '情熱' },
+	{ es: 'Innovación', en: 'Innovation', fr: 'Innovation', jp: '革新' },
+	{ es: 'Cultura', en: 'Culture', fr: 'Culture', jp: '文化' },
+	{ es: 'Arte', en: 'Art', fr: 'Art', jp: '芸術' },
+	{ es: 'Sustentabilidad', en: 'Sustainability', fr: 'Durabilité', jp: '持続可能性' },
+	{ es: 'Orgullo', en: 'Pride', fr: 'Fierté', jp: '誇り' },
+	{ es: 'Regeneración', en: 'Regeneration', fr: 'Régénération', jp: '再生' },
+	{ es: 'Colaboración local', en: 'Local collaboration', fr: 'Collaboration locale', jp: '地域協力' },
+];
+---
+
 <section id="nosotros" class="py-24 px-6 relative">
     <div class="max-w-6xl mx-auto">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
             <div class="reveal-on-scroll">
                 <h2 class="text-4xl md:text-5xl font-bold mb-6 font-serif" style="color: var(--text-color);" data-i18n="history-title">Nuestra Historia</h2>
                 <p class="mb-4 leading-relaxed" style="color: var(--subtext-color);" data-i18n="history-p1">
-                    Fundado en 2014, PiCaSo Tours nació para operar un recorrido turístico de identidad local en los lugares más representativos del sector Piel-Calzado-Sombrero. Hemos recibido a más de 5,000 visitantes nacionales e internacionales.
+                    Fundado en 2014, PiCaSo Tours nació para operar el famoso recorrido turístico de identidad local “Ruta PiCaSo” en los lugares más representativos del sector Piel-Calzado-Sombrero. Hemos recibido a más de 10,000 visitantes nacionales e internacionales.
                 </p>
                 <p class="mb-6 leading-relaxed font-semibold" style="color: var(--subtext-color);" data-i18n="history-p2">
-                    Galardonados con el Premio Nacional a la Diversificación del Producto Turístico Mexicano (2016) y certificados por Biosphere Responsible Tourism y GTO Sano.
+                    Galardonados con el Premio Estatal (2014) a la Idea Innovadora y con el Premio Nacional (2016) a la Diversificación del Producto Turístico Mexicano en la categoría Turismo cultural y certificados por Biosphere Responsible Tourism y Marca Gto.
                 </p>
                 
                 <div class="flex gap-4 mt-8">
                     <div class="p-6 rounded-2xl border border-[#D4A373] shadow-sm flex-1" style="background-color: var(--card-bg);">
                         <h3 class="font-bold text-[#A94438] font-serif text-xl mb-2" data-i18n="mission-title">Misión</h3>
-                        <p class="text-sm" style="color: var(--subtext-color);" data-i18n="mission-desc">Ofrecer experiencias únicas que valoricen el patrimonio cultural, natural y productivo de León.</p>
+                        <p class="text-sm" style="color: var(--subtext-color);" data-i18n="mission-desc">Ofrecer experiencias turísticas vivenciales que valoricen el patrimonio cultural, natural y productivo de León y sus alrededores, con un enfoque sustentable y regenerativo, en colaboración con actores de identidad local.</p>
                     </div>
                     <div class="p-6 rounded-2xl border border-[#D4A373] shadow-sm flex-1" style="background-color: var(--card-bg);">
                         <h3 class="font-bold text-[#A94438] font-serif text-xl mb-2" data-i18n="vision-title">Visión</h3>
-                        <p class="text-sm" style="color: var(--subtext-color);" data-i18n="vision-desc">Ser el operador turístico de referencia a nivel nacional de la identidad del Bajío.</p>
+                        <p class="text-sm" style="color: var(--subtext-color);" data-i18n="vision-desc">Para 2030, ser un tour operador receptivo de referencia internacional en turismo experiencial, sustentable y regenerativo en el Bajío, con la identidad de la piel, el calzado y el sombrero como sello distintivo.</p>
                     </div>
                 </div>
             </div>
             <div class="reveal-on-scroll">
-                <div class="stitched-border">
-                    <div class="stitched-inner p-10">
-                        <h3 class="text-3xl font-bold mb-6 font-serif text-center" style="color: var(--text-color);" data-i18n="values-title">Nuestros Valores</h3>
-                        <ul class="space-y-4 text-lg font-medium" style="color: var(--subtext-color);">
-                            <li class="flex items-center gap-3"><span class="text-[#A94438] text-2xl">✔</span> <b class="text-[#A94438]">P</b>asión</li>
-                            <li class="flex items-center gap-3"><span class="text-[#A94438] text-2xl">✔</span> <b class="text-[#A94438]">i</b>nnovación</li>
-                            <li class="flex items-center gap-3"><span class="text-[#A94438] text-2xl">✔</span> <b class="text-[#A94438]">C</b>ultura</li>
-                            <li class="flex items-center gap-3"><span class="text-[#A94438] text-2xl">✔</span> <b class="text-[#A94438]">a</b>rte</li>
-                            <li class="flex items-center gap-3"><span class="text-[#A94438] text-2xl">✔</span> <b class="text-[#A94438]">S</b>ustentabilidad</li>
-                            <li class="flex items-center gap-3"><span class="text-[#A94438] text-2xl">✔</span> <b class="text-[#A94438]">o</b>rgullo</li>
-                        </ul>
-                    </div>
+                <div class="rounded-[2rem] border border-[#D4A373] shadow-lg p-8 md:p-10 h-full" style="background-color: var(--values-bg);">
+                    <h3 class="text-2xl md:text-3xl font-bold mb-2 font-serif text-center" style="color: var(--text-color);" data-i18n="values-title">Nuestros Valores</h3>
+                    <p class="text-center text-sm mb-7" style="color: var(--subtext-color);" data-i18n="values-subtitle">
+                        El carácter que guía cada recorrido
+                    </p>
+                    <ul class="grid grid-cols-2 sm:grid-cols-2 gap-3">
+                        {values.map((value, index) => (
+                            <li class="flex items-center gap-2 rounded-2xl border border-[#D4A373]/70 px-3 py-2.5 text-sm font-semibold shadow-sm reveal-on-scroll" style={`background-color: var(--card-bg); color: var(--text-color); --reveal-delay: ${(index % 4) * 100}ms;`}>
+                                <svg class="w-3.5 h-3.5 shrink-0 text-[#A94438]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                    <path d="M12 2.5 14 9l6.5 2-6.5 2-2 6.5L10 13l-6.5-2L10 9l2-6.5Z" />
+                                </svg>
+                                <span data-es={value.es} data-en={value.en} data-fr={value.fr} data-jp={value.jp}>{value.es}</span>
+                            </li>
+                        ))}
+                    </ul>
                 </div>
             </div>
         </div>
