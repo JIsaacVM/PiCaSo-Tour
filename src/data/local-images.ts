@@ -4,13 +4,18 @@ export interface LocalImage {
 	height: number;
 }
 
-/** Imágenes de tours servidas localmente (las URLs de Facebook caducan y devuelven 403). */
+/** Imágenes principales de tours servidas localmente (las URLs de Facebook caducan). */
 export const tourImages: Record<string, LocalImage> = {
+	// Ruta PiCaSo: talleres de marroquinería y calzado.
 	'1': { src: '/img/tour-1.webp', width: 1400, height: 1050 },
-	'2': { src: '/img/tour-2.webp', width: 1200, height: 1029 },
-	'3': { src: '/img/tour-3.webp', width: 1400, height: 1204 },
-	'4': { src: '/img/tour-4.webp', width: 1280, height: 960 },
-	'5': { src: '/img/tour-5.webp', width: 1280, height: 960 },
+	// León City Tour: guacamayas y cebadinas, el cierre gastronómico del recorrido.
+	'2': { src: '/img/gallery-2.webp', width: 1400, height: 1052 },
+	// León Bike Tour: arquitectura emblemática del centro (Templo Expiatorio).
+	'3': { src: '/img/gallery-4.webp', width: 1280, height: 960 },
+	// Día de Aventura en los Panales: paisaje natural de la Sierra de Lobos.
+	'4': { src: '/img/gallery-3.webp', width: 1400, height: 1204 },
+	// Reconextour: paisaje abierto del parque y su entorno natural.
+	'5': { src: '/img/gallery-12.webp', width: 1280, height: 960 },
 };
 
 /** Imágenes de la galería servidas localmente. */
@@ -65,7 +70,6 @@ export function imageVariant(image: LocalImage, width: number): LocalImage {
 	};
 }
 
-const FALLBACK_TOUR = tourImages['1'];
 const FALLBACK_GALLERY = galleryImages['7'];
 
 /**
@@ -79,10 +83,6 @@ export function resolveLocalImage(
 	fallback: LocalImage,
 ): LocalImage {
 	return map[id] ?? (/fbcdn\.net/.test(raw) ? fallback : { src: raw, width: 0, height: 0 });
-}
-
-export function resolveTourImage(raw: string, id: string): LocalImage {
-	return resolveLocalImage(raw, tourImages, id, FALLBACK_TOUR);
 }
 
 export function resolveGalleryImage(raw: string, id: string): LocalImage {

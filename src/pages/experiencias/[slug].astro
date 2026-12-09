@@ -1,13 +1,12 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import {
-	getExperienceBySlug,
-	galleryIdsFor,
-	whatsappLink,
-} from '../../data/experiences';
-import { galleryImages, imageVariant, tourImages } from '../../data/local-images';
+import TourPhotoGallery from '../../components/TourPhotoGallery.astro';
+import { getExperienceBySlug, whatsappLink } from '../../data/experiences';
+import { imageVariant } from '../../data/local-images';
 import { getSheetDataSafe } from '../../data/sheet';
 import { experienceI18nKeys, mergeTranslations } from '../../data/site-content';
+import { getNormalizedTourBySlug } from '../../data/tours';
+import { formatDrivePdfUrl } from '../../utils/drive';
 
 const { slug } = Astro.params;
 const experience = slug ? getExperienceBySlug(slug) : undefined;
@@ -21,24 +20,38 @@ if (!experience) {
 
 const sheet = await getSheetDataSafe();
 const translations = mergeTranslations(sheet.translations);
-const row = sheet.tours.find((tour) => Number(tour.id) === experience.id);
+const tour = getNormalizedTourBySlug(slug, sheet.tours);
 
-const duracion = String(row?.duracion ?? '').trim();
-const precio = String(row?.precio ?? '').trim();
-const waLink = whatsappLink(experience.titulo.es);
+const titulo = tour?.titulo ?? experience.titulo;
+const descripcion = tour?.descripcion ?? experience.descripcion;
+const categoria = tour?.categoria ?? experience.categoria;
+const highlights =
+	tour?.highlights && tour.highlights.length > 0 ? tour.highlights : experience.highlights;
+const itinerario =
+	tour?.itinerario && tour.itinerario.length > 0 ? tour.itinerario : experience.itinerario;
+const duracion = (tour?.duracion || experience.duracion || '').trim();
+const precio = (tour?.precio || experience.precio || '').trim();
+const waLink = tour?.waLink ?? whatsappLink(titulo.es);
+const pdfUrl = tour?.pdf_url ?? formatDrivePdfUrl(experience.pdf_url);
+const galeria = tour?.galeria ?? experience.galeria ?? [];
 const singleFicha = experience.fichas.length === 1;
 
-const originalImage = tourImages[String(experience.id)] ?? tourImages['1'];
-const mainImage = imageVariant(originalImage, 640);
-const thumbs = galleryIdsFor(experience.id)
-	.map((id) => {
-		const image = galleryImages[String(id)];
-		return image ? imageVariant(image, 160) : undefined;
-	})
-	.filter((image, index, all) => image && all.findIndex((item) => item?.src === image.src) === index);
+const originalImage = tour?.imagen;
+// Las imágenes locales tienen variantes ya generadas; una imagen externa
+// (por ejemplo de Drive) se usa tal cual para no pedir un archivo inexistente.
+// El hero ocupa todo el ancho, así que se sirve la versión completa con la
+// variante de 640 px como candidata ligera en srcset.
+const localHero =
+	originalImage && originalImage.width > 0 && /\.webp$/i.test(originalImage.src)
+		? originalImage
+		: null;
+const mainImage = originalImage;
+const mainImageSrcSet = localHero
+	? `${imageVariant(localHero, 640).src} 640w, ${localHero.src} ${localHero.width}w`
+	: undefined;
 
-const title = `${experience.titulo.es} | PiCaSo Tours`;
-const description = experience.descripcion.es;
+const title = `${titulo.es} | PiCaSo Tours`;
+const description = descripcion.es;
 const localized = (obj: { es: string; en: string; fr: string; jp: string }) => ({
 	'data-es': obj.es,
 	'data-en': obj.en,
@@ -52,14 +65,15 @@ const localized = (obj: { es: string; en: string; fr: string; jp: string }) => (
 	description={description}
 	translations={translations}
 	i18nKeys={experienceI18nKeys}
-	preloadImage={mainImage.src}
+	preloadImage={mainImage?.src}
 	home={false}
+	liveTourSlug={experience.slug}
 >
-	<section class="pt-12 pb-32 px-6 md:pt-16 md:pb-28 lg:pb-16">
+	<section data-detail-slug={experience.slug} class="pt-12 pb-32 px-6 md:pt-16 md:pb-28 lg:pb-16">
 		<div class="max-w-6xl mx-auto">
 			<nav aria-label="Ruta de navegación" class="mb-8 text-sm font-semibold" style="color: var(--subtext-color);">
 				<ol class="flex flex-wrap items-center gap-2">
-					<li><a href="/" class="hover:text-[#A94438] hover:underline">Inicio</a></li>
+					<li><a href="/" class="hover:text-[#A94438] hover:underline" data-i18n="nav-inicio">Inicio</a></li>
 					<li aria-hidden="true">/</li>
 					<li><a href="/#experiencias" class="hover:text-[#A94438] hover:underline" data-i18n="exp-back">Volver a experiencias</a></li>
 				</ol>
@@ -67,61 +81,67 @@ const localized = (obj: { es: string; en: string; fr: string; jp: string }) => (
 
 			<header class="mb-10">
 				<div class="flex flex-wrap items-center gap-3 mb-5">
-					<span class="inline-flex items-center rounded-full border border-[#D4A373] bg-[#3D2C1E] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#F5EBE1]"
-						{...localized(experience.categoria)}>
-						{experience.categoria.es}
+					<span data-detail-category class="inline-flex items-center rounded-full border border-[#D4A373] bg-[#3D2C1E] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#F5EBE1]"
+						{...localized(categoria)}>
+						{categoria.es}
 					</span>
-					{duracion && (
-						<span class="inline-flex items-center gap-1.5 rounded-full border border-[#D4A373] bg-[#F5EBE1] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#A94438]">
-							<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-							{duracion}
-						</span>
-					)}
+					<span data-detail-duration hidden={!duracion} class="inline-flex items-center gap-1.5 rounded-full border border-[#D4A373] bg-[#F5EBE1] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#A94438]">
+						<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+						<span data-detail-duration-text>{duracion}</span>
+					</span>
 				</div>
-				<h1 class="text-4xl md:text-6xl font-bold leading-tight font-serif" style="color: var(--text-color);" {...localized(experience.titulo)}>
-					{experience.titulo.es}
+				<h1 data-detail-title class="text-4xl md:text-6xl font-bold leading-tight font-serif" style="color: var(--text-color);" {...localized(titulo)}>
+					{titulo.es}
 				</h1>
 			</header>
 
-			<!-- Galería superior -->
-			<div class="grid grid-cols-1 md:grid-cols-4 gap-3 md:gap-4">
-				<div class="md:col-span-3 relative aspect-[4/3] overflow-hidden rounded-3xl border border-[#D4A373] shadow-xl bg-[#EED9C4]">
+			<!-- Imagen principal a todo el ancho del contenedor -->
+			<div class="relative aspect-[16/9] md:aspect-auto md:h-[540px] overflow-hidden rounded-3xl border border-[#D4A373] shadow-xl bg-[#EED9C4]">
+				{mainImage ? (
 					<img
+						data-detail-hero
 						src={mainImage.src}
-						alt={experience.titulo.es}
-						width={mainImage.width}
-						height={mainImage.height}
+						srcset={mainImageSrcSet}
+						sizes="(min-width: 1200px) 1088px, 100vw"
+						alt={titulo.es}
+						width={mainImage.width || undefined}
+						height={mainImage.height || undefined}
 						loading="eager"
 						fetchpriority="high"
 						class="absolute inset-0 w-full h-full object-cover"
 					/>
-				</div>
-				<div class="grid grid-cols-3 md:grid-cols-1 gap-3 md:gap-4">
-					{thumbs.map((image) => image && (
-						<div class="relative aspect-[4/3] md:aspect-auto md:h-full overflow-hidden rounded-2xl border border-[#D4A373]/70 shadow-md bg-[#EED9C4]">
-							<img
-								src={image.src}
-								alt=""
-								aria-hidden="true"
-								width={image.width}
-								height={image.height}
-								loading="lazy"
-								decoding="async"
-								class="absolute inset-0 w-full h-full object-cover"
-							/>
-						</div>
-					))}
-				</div>
+				) : (
+					<div data-detail-hero-placeholder class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#3D2C1E] px-8 text-center">
+						<svg class="h-10 w-10 text-[#D4A373]" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18"/></svg>
+						<span class="font-serif text-2xl font-bold text-[#F5EBE1]">{titulo.es}</span>
+						<span class="text-xs font-bold uppercase tracking-widest text-[#D4A373]">PiCaSo Tours</span>
+					</div>
+				)}
 			</div>
+
+			<!-- Galería extra configurada desde el Sheet (columna `galeria`) -->
+			<TourPhotoGallery images={galeria} tourTitle={titulo.es} />
 
 			<div class="mt-12 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-10 lg:gap-14 items-start">
 				<div class="min-w-0">
 					<h2 class="text-2xl md:text-3xl font-bold mb-4 font-serif" style="color: var(--text-color);" data-i18n="exp-describe">
 						Descubre esta experiencia
 					</h2>
-					<p class="text-base md:text-lg leading-relaxed font-light mb-10" style="color: var(--subtext-color);" {...localized(experience.descripcion)}>
-						{experience.descripcion.es}
+					<p data-detail-description class:list={['text-base md:text-lg leading-relaxed font-light', pdfUrl ? 'mb-6' : 'mb-10']} style="color: var(--subtext-color);" {...localized(descripcion)}>
+						{descripcion.es}
 					</p>
+
+					<a
+						data-detail-pdf
+						href={pdfUrl ?? '#'}
+						hidden={!pdfUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="tour-pdf-btn mb-10 inline-flex items-center gap-2 rounded-2xl border border-[#A94438] bg-[#F5EBE1] px-5 py-3 text-sm font-bold text-[#A94438] transition-colors hover:bg-[#A94438] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]"
+					>
+						<svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 15h6M9 18h4"/></svg>
+						<span data-i18n="tour-download-pdf">Descargar itinerario (PDF)</span>
+					</a>
 
 					<!-- Fichas técnicas inmediatamente debajo del descriptivo -->
 					<section aria-labelledby="fichas-tecnicas" class="mb-12 p-6 md:p-8 rounded-3xl border border-[#D4A373] shadow-sm" style="background-color: var(--card-bg);">
@@ -132,7 +152,8 @@ const localized = (obj: { es: string; en: string; fr: string; jp: string }) => (
 							{experience.fichas.map((ficha) => (
 								<a
 									href={ficha.href}
-									download={ficha.fileName}
+									target="_blank"
+									rel="noopener noreferrer"
 									class="group flex flex-col gap-1 rounded-2xl border border-[#D4A373] bg-[#F5EBE1] px-5 py-4 hover:border-[#A94438] hover:bg-[#EED9C4] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]"
 								>
 									{singleFicha && (
@@ -161,8 +182,8 @@ const localized = (obj: { es: string; en: string; fr: string; jp: string }) => (
 						<h2 id="highlight-title" class="text-2xl md:text-3xl font-bold mb-5 font-serif" style="color: var(--text-color);" data-i18n="exp-highlights">
 							Puntos destacados
 						</h2>
-						<ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-							{experience.highlights.map((highlight) => (
+						<ul data-detail-highlights class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+							{highlights.map((highlight) => (
 								<li class="flex items-start gap-3 rounded-2xl border border-[#D4A373]/70 px-4 py-3" style="background-color: var(--card-bg);">
 									<svg class="mt-0.5 w-5 h-5 shrink-0 text-[#A94438]" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>
 									<span class="text-sm font-medium leading-relaxed" style="color: var(--subtext-color);" {...localized(highlight)}>{highlight.es}</span>
@@ -175,8 +196,8 @@ const localized = (obj: { es: string; en: string; fr: string; jp: string }) => (
 						<h2 id="itinerary-title" class="text-2xl md:text-3xl font-bold mb-5 font-serif" style="color: var(--text-color);" data-i18n="exp-itinerary">
 							Itinerario
 						</h2>
-						<ol class="space-y-4">
-							{experience.itinerario.map((step, index) => (
+						<ol data-detail-itinerary class="space-y-4">
+							{itinerario.map((step, index) => (
 								<li class="flex gap-4 items-start">
 									<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#A94438] text-white font-bold text-sm" aria-hidden="true">{index + 1}</span>
 									<p class="pt-1.5 text-sm md:text-base leading-relaxed" style="color: var(--subtext-color);" {...localized(step)}>{step.es}</p>
@@ -189,20 +210,20 @@ const localized = (obj: { es: string; en: string; fr: string; jp: string }) => (
 				<!-- Tarjeta lateral de reserva / contacto directo -->
 				<aside class="hidden lg:block lg:sticky lg:top-28 rounded-3xl border border-[#D4A373] p-7 shadow-2xl" style="background-color: var(--card-bg);" aria-label="Reserva o contacto">
 					<p class="text-xs font-bold uppercase tracking-widest mb-2" style="color: var(--subtext-color);" data-i18n="tour-from">Desde</p>
-					<p class="font-serif text-4xl font-bold text-[#A94438] mb-6">{precio || 'Cotizar'}</p>
+					<p data-detail-price class="font-serif text-4xl font-bold text-[#A94438] mb-6"><span data-detail-price-value>{precio}</span><span data-i18n="exp-price-quote" hidden={Boolean(precio)}>Cotizar</span></p>
 
 					<dl class="space-y-3 mb-7 text-sm">
 						<div class="flex justify-between gap-4 border-b border-dashed border-[#D4A373]/60 pb-3">
 							<dt class="font-bold" style="color: var(--text-color);" data-i18n="exp-duration">Duración</dt>
-							<dd style="color: var(--subtext-color);">{duracion || '—'}</dd>
+							<dd data-detail-duration-side style="color: var(--subtext-color);"><span data-detail-duration-side-value>{duracion}</span><span data-i18n="exp-duration-tbd" hidden={Boolean(duracion)}>Por definir</span></dd>
 						</div>
 						<div class="flex justify-between gap-4 border-b border-dashed border-[#D4A373]/60 pb-3">
 							<dt class="font-bold" style="color: var(--text-color);" data-i18n="exp-category">Categoría</dt>
-							<dd class="text-right" style="color: var(--subtext-color);" {...localized(experience.categoria)}>{experience.categoria.es}</dd>
+							<dd class="text-right" style="color: var(--subtext-color);" {...localized(categoria)}>{categoria.es}</dd>
 						</div>
 					</dl>
 
-					<a href={waLink} target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 bg-[#11853E] hover:bg-[#0F7A34] text-white font-bold px-6 py-4 rounded-2xl transition-all duration-300 shadow-lg hover:scale-105 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A373]">
+					<a data-detail-wa href={waLink} target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 bg-[#11853E] hover:bg-[#0F7A34] text-white font-bold px-6 py-4 rounded-2xl transition-all duration-300 shadow-lg hover:scale-105 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A373]">
 						<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.099.824z"/></svg>
 						<span data-i18n="exp-book">Reservar por WhatsApp</span>
 					</a>
@@ -218,9 +239,9 @@ const localized = (obj: { es: string; en: string; fr: string; jp: string }) => (
 			<div class="mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-[#D4A373] p-3 shadow-2xl" style="background-color: var(--card-bg);">
 				<div class="min-w-0 flex-1">
 					<p class="text-[10px] font-bold uppercase tracking-widest" style="color: var(--subtext-color);" data-i18n="tour-from">Desde</p>
-					<p class="truncate font-serif text-xl font-bold leading-tight text-[#A94438]">{precio || 'Cotizar'}</p>
+					<p data-detail-price-mobile class="truncate font-serif text-xl font-bold leading-tight text-[#A94438]"><span data-detail-price-mobile-value>{precio}</span><span data-i18n="exp-price-quote" hidden={Boolean(precio)}>Cotizar</span></p>
 				</div>
-				<a href={waLink} target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#11853E] px-4 py-3 text-sm font-bold text-white shadow-lg transition-all duration-300 hover:bg-[#0F7A34] active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A373]">
+				<a data-detail-wa-mobile href={waLink} target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#11853E] px-4 py-3 text-sm font-bold text-white shadow-lg transition-all duration-300 hover:bg-[#0F7A34] active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A373]">
 					<svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.099.824z"/></svg>
 					<span data-i18n="exp-book">Reservar por WhatsApp</span>
 				</a>

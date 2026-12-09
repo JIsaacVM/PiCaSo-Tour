@@ -1,0 +1,26 @@
+---
+/**
+ * Puente entre el render del servidor y la sincronización en vivo.
+ *
+ * El navegador consulta `/api/live-sheet.json`, que lee el Sheet desde el
+ * servidor (sin CORS ni límites de Google). La página ya viene completa desde
+ * el servidor, así que si esa lectura falla no se pierde nada de lo visible.
+ */
+export interface Props {
+	/** Slug de la experiencia cuando se está en una ficha de detalle. */
+	slug?: string;
+}
+
+const { slug } = Astro.props;
+// La ruta interna lee el Apps Script del lado del servidor: evita el CORS
+// intermitente de Google y no expone la URL del Web App en el HTML.
+const config = JSON.stringify({ url: '/api/live-sheet.json', slug: slug ?? '' }).replace(
+	/</g,
+	'\\u003c',
+);
+---
+
+<script is:inline type="application/json" id="picaso-live-sync" set:html={config}></script>
+<script>
+	import '../scripts/live-sync';
+</script>

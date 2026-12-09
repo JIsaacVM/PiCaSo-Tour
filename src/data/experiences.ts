@@ -19,6 +19,13 @@ export interface Experience {
 	titulo: LocalizedText;
 	categoria: LocalizedText;
 	descripcion: LocalizedText;
+	/** Datos de respaldo cuando el Google Sheet no responde a tiempo. */
+	duracion?: string;
+	precio?: string;
+	/** Enlace de Google Drive (o PDF directo) al itinerario, si existe. */
+	pdf_url?: string;
+	/** Fotos extra de la galería local, si el Sheet no las aporta. */
+	galeria?: string[];
 	highlights: LocalizedText[];
 	itinerario: LocalizedText[];
 	fichas: FichaTecnica[];
@@ -32,7 +39,7 @@ const ficha = (
 	labelJp?: string,
 ): FichaTecnica => ({
 	label: labelEn ? t(label.es, labelEn, labelFr ?? labelEn, labelJp ?? labelEn) : label,
-	href: `/fichas/${fileName}`,
+	href: `/docs/${fileName}`,
 	fileName,
 });
 
@@ -60,6 +67,8 @@ export const experiences: Experience[] = [
 			'Découvrez le cœur de l’industrie léonaise. Visitez une tannerie traditionnelle, les ateliers de maroquinerie les plus exclusifs ainsi que des manufactures renommées de chaussures et/ou de chapeaux, sans oublier l’histoire de ce secteur légendaire de la Perle du Bajío.',
 			'レオン産業の中心を知る。伝統的ななめし工場から最上級の革製品工房、有名な靴・帽子工場までを訪れ、バヒオの真珠を象徴するこの伝説的産業の歴史も発見します。',
 		),
+		duracion: '4.5 hrs',
+		precio: '$850 MXN',
 		highlights: [
 			t('Curtiduría tradicional', 'Traditional tannery', 'Tannerie traditionnelle', '伝統的ななめし工場'),
 			t('Talleres de marroquinería exclusivos', 'Exclusive leather goods workshops', 'Ateliers de maroquinerie exclusifs', '高級革製品工房'),
@@ -75,15 +84,15 @@ export const experiences: Experience[] = [
 		fichas: [
 			ficha(
 				t('Opción 1: Ruta de la Piel y del Calzado', 'Option 1: Leather and Footwear Route', 'Option 1 : Parcours du Cuir et de la Chaussure', 'オプション1：革と靴のルート'),
-				'ruta-piel-calzado.pdf',
+				'ficha-ruta-piel-calzado.pdf',
 			),
 			ficha(
 				t('Opción 2: Ruta de la Piel, del Calzado y del Sombrero', 'Option 2: Leather, Footwear and Hat Route', 'Option 2 : Parcours du Cuir, de la Chaussure et du Chapeau', 'オプション2：革・靴・帽子のルート'),
-				'ruta-piel-calzado-sombrero.pdf',
+				'ficha-ruta-piel-calzado-sombrero.pdf',
 			),
 			ficha(
 				t('Opción 3: Suppliers Tour - Para emprendedores', 'Option 3: Suppliers Tour - For entrepreneurs', 'Option 3 : Suppliers Tour - Pour entrepreneurs', 'オプション3：サプライヤーツアー（起業家向け）'),
-				'suppliers-tour-emprendedores.pdf',
+				'ficha-suppliers-tour-emprendedores.pdf',
 			),
 		],
 	},
@@ -103,6 +112,8 @@ export const experiences: Experience[] = [
 			'Un parcours culturel à travers les principaux symboles de la ville : Forum Cultural Gto, Calzada de los Héroes, Arco de la Calzada, Templo Expiatorio, les fresques de la Plaza Catedral, Plaza Fundadores, le Palais municipal et le quartier San Juan de Dios. En chemin, vous découvrirez des fresques, une architecture emblématique et l’histoire du cuir et de la chaussure. Le circuit se termine par une dégustation de la traditionnelle cebadina.',
 			'Forum Cultural Gto、Calzada de los Héroes、Arco de la Calzada、Templo Expiatorio、大聖堂広場の壁画、Plaza Fundadores、市庁舎、サンフアン・デ・ディオス地区など、街の主要な象徴を巡る文化ツアー。道中では壁画、象徴的な建築、革と靴の歴史を発見します。最後に伝統的なセバディナを味わいます。',
 		),
+		duracion: '3 hrs',
+		precio: '$450 MXN',
 		highlights: [
 			t('Forum Cultural Gto y Calzada de los Héroes', 'Forum Cultural Gto and Calzada de los Héroes', 'Forum Cultural Gto et Calzada de los Héroes', 'Forum Cultural Gtoと英雄の並木道'),
 			t('Templo Expiatorio y murales de la ciudad', 'Expiatory Temple and city murals', 'Temple Expiatoire et fresques de la ville', '贖罪聖堂と街の壁画'),
@@ -116,7 +127,7 @@ export const experiences: Experience[] = [
 			t('Cebadina final', 'Final cebadina tasting', 'Dégustation finale de cebadina', 'セバディナで締めくくり'),
 		],
 		fichas: [
-			ficha(t('Ficha técnica', 'Technical sheet', 'Fiche technique', '技術資料'), 'leon-city-tour.pdf'),
+			ficha(t('Ficha técnica', 'Technical sheet', 'Fiche technique', '技術資料'), 'ficha-leon-city-tour.pdf'),
 		],
 	},
 	{
@@ -135,6 +146,8 @@ export const experiences: Experience[] = [
 			'Parcourez à votre rythme 16 sites emblématiques pour découvrir l’âme de León : Parque Explora, le Centre de congrès, Forum Cultural Guanajuato, Puente del Amor, Calzada de los Héroes, Arco de la Calzada, Templo Expiatorio, Teatro Manuel Doblado, Casa Luis Long, les fresques de bronze de la Plaza Benedicto XVI, la Cathédrale Nuestra Señora de la Luz, la Fuente de los Leoneses, le Palais municipal, un atelier de maroquinerie et la place traditionnelle du quartier San Juan de Dios. À la fin, vous goûterez la « cebadina », boisson traditionnelle de León, et les célèbres glaces garrafa.',
 			'ペダルを踏みながら、レオンの精神を象徴する16か所を巡ります：Parque Explora、展示場、Forum Cultural Guanajuato、Puente del Amor、英雄の並木道、Arco de la Calzada、贖罪聖堂、Teatro Manuel Doblado、Casa Luis Long、ベネディクト16世広場のブロンズ壁画、Nuestra Señora de la Luz大聖堂、Fuente de los Leoneses、市庁舎、革製品工房、サンフアン・デ・ディオス地区の広場。最後に伝統的な「セバディナ」とガラファ氷を味わいます。',
 		),
+		duracion: '6 hrs',
+		precio: '$1,200 MXN',
 		highlights: [
 			t('16 sitios emblemáticos', '16 emblematic sites', '16 sites emblématiques', '16の象徴的スポット'),
 			t('Parque Explora y Forum Cultural', 'Parque Explora and Forum Cultural', 'Parque Explora et Forum Cultural', 'Parque ExploraとForum Cultural'),
@@ -148,7 +161,7 @@ export const experiences: Experience[] = [
 			t('Barrio San Juan de Dios y sabores finales', 'San Juan de Dios neighborhood and final flavors', 'Quartier San Juan de Dios et saveurs finales', 'サンフアン・デ・ディオス地区と最終の味'),
 		],
 		fichas: [
-			ficha(t('Ficha técnica', 'Technical sheet', 'Fiche technique', '技術資料'), 'leon-bike-tour.pdf'),
+			ficha(t('Ficha técnica', 'Technical sheet', 'Fiche technique', '技術資料'), 'ficha-leon-bike-tour.pdf'),
 		],
 	},
 	{
@@ -172,6 +185,8 @@ export const experiences: Experience[] = [
 			'Saviez-vous que vous pouvez vivre une journée d’aventure passionnante en pleine nature à seulement 50 minutes de León ? La Journée d’aventure aux Panales est une randonnée avec un peu de canyoning dans l’une des zones les plus spectaculaires de l’Aire naturelle protégée de la Sierra de Lobos. Vous y découvrirez des forêts de chênes et les paysages étonnants d’un canyon millénaire, riches d’une importante biodiversité. Le parcours vous mènera notamment dans le canyon du Rio Lajas et aux majestueux Panales.',
 			'レオンからわずか50分で、大自然でのスリリングな冒険の日を過ごせることをご存じですか？ロス・パナレス冒険の日は、シエラ・デ・ロボス自然保護区の最も見事なエリアの1つで、ハイキングと軽いキャニオニングを楽しむツアーです。千年の峡谷が育む多様な生態系と、オーク林の驚くべき景観を知ることができます。コースではリオ・ラハス峡谷と荘厳なパナレスを訪れます。',
 		),
+		duracion: '2.5 hrs',
+		precio: '$350 MXN',
 		highlights: [
 			t('Senderismo y ligero cañonismo', 'Hiking and light canyoneering', 'Randonnée et initiation au canyoning', 'ハイキングと軽いキャニオニング'),
 			t('Bosques de encino y diversidad biológica', 'Oak forests and biodiversity', 'Forêts de chênes et biodiversité', 'オーク林と生物多様性'),
@@ -187,15 +202,14 @@ export const experiences: Experience[] = [
 		fichas: [
 			ficha(
 				t('Ficha técnica', 'Technical sheet', 'Fiche technique', '技術資料'),
-				'dia-aventura-panales.pdf',
+				'ficha-dia-aventura-panales.pdf',
 			),
 		],
 	},
 	{
 		id: 5,
 		slug: 'reconextour',
-		// El título se conserva exactamente como llegó en el documento del cliente.
-		titulo: t('Яeconextour', 'Reconextour', 'Reconextour', 'レコネックツアー'),
+		titulo: t('Reconextour', 'Reconextour', 'Reconextour', 'レコネックツアー'),
 		categoria: t(
 			'Turismo regenerativo',
 			'Regenerative tourism',
@@ -208,6 +222,8 @@ export const experiences: Experience[] = [
 			'Ce circuit récréatif innovant en plein air dans le Parc écologique métropolitain de León offre une profonde expérience régénérative à travers une série de moments multisensoriels et vivants. Vous vous connecterez à la nature, profiterez d’instants uniques de détente et de contemplation et participerez à la restauration concrète des écosystèmes en canoë, à vélo et à pied. Vous dégusterez également un savoureux en-cas accompagné d’eaux aromatisées aux plantes endémiques du lieu.',
 			'レオン都市生態公園で行う革新的な屋外レクリエーションツアーです。多感覚的な体験を通して、自然との深い接続、リラックスと瞑想のひととき、そして生態系の具体的な回復を、カヌー、自転車、徒歩で体験できます。地元固有の植物で作った風味水とおいしい軽食も味わえます。',
 		),
+		duracion: '3.5 hrs',
+		precio: '$400 MXN',
 		highlights: [
 			t('Experiencia multisensorial', 'Multisensory experience', 'Expérience multisensorielle', '多感覚体験'),
 			t('Canoa, bicicleta y a pie', 'By canoe, bicycle and on foot', 'En canoë, à vélo et à pied', 'カヌー、自転車、徒歩'),
@@ -221,7 +237,47 @@ export const experiences: Experience[] = [
 			t('Contemplación, restauración y tentempié', 'Contemplation, restoration and snack', 'Contemplation, restauration et en-cas', '瞑想、回復活動、軽食'),
 		],
 		fichas: [
-			ficha(t('Ficha técnica', 'Technical sheet', 'Fiche technique', '技術資料'), 'reconextour.pdf'),
+			ficha(t('Ficha técnica', 'Technical sheet', 'Fiche technique', '技術資料'), 'ficha-reconextour.pdf'),
+		],
+	},
+	{
+		id: 6,
+		slug: 'suppliers-tour-emprendedores',
+		titulo: t(
+			'Leon Suppliers Tour para emprendedores',
+			'Leon Suppliers Tour for Entrepreneurs',
+			'Leon Suppliers Tour pour entrepreneurs',
+			'起業家向けレオン・サプライヤーツアー',
+		),
+		categoria: t(
+			'Turismo de negocios y proveeduría',
+			'Business and sourcing tourism',
+			'Tourisme d’affaires et d’approvisionnement',
+			'ビジネス・仕入れ観光',
+		),
+		descripcion: t(
+			'Un recorrido diseñado para emprendedores, compradores y marcas que buscan proveedores confiables en León. Visita talleres, curtidurías y fábricas de calzado, marroquinería y sombreros; conoce procesos, capacidades de producción y opciones de compra directa, acompañado por especialistas locales que te ayudan a construir relaciones comerciales duraderas.',
+			'A route designed for entrepreneurs, buyers and brands looking for reliable suppliers in León. Visit workshops, tanneries and factories of footwear, leather goods and hats; learn about processes, production capabilities and direct purchasing options, accompanied by local specialists who help you build lasting business relationships.',
+			'Un parcours conçu pour les entrepreneurs, acheteurs et marques à la recherche de fournisseurs fiables à León. Visitez des ateliers, tanneries et manufactures de chaussures, maroquinerie et chapeaux ; découvrez les procédés, les capacités de production et les options d’achat direct, accompagné par des spécialistes locaux qui vous aident à construire des relations commerciales durables.',
+			'レオンで信頼できる仕入れ先を探す起業家、バイヤー、ブランド向けのツアーです。靴・革製品・帽子の工房、なめし工場、製造工場を訪問し、生産工程や生産能力、直接購入の選択肢を学びます。地域の専門家が同行的にサポートし、長期的な取引関係づくりを支援します。',
+		),
+		highlights: [
+			t('Proveedores locales verificados', 'Verified local suppliers', 'Fournisseurs locaux vérifiés', '信頼できる地元サプライヤー'),
+			t('Talleres y fábricas del sector', 'Sector workshops and factories', 'Ateliers et manufactures du secteur', '業界の工房と工場'),
+			t('Compra directa y muestras', 'Direct purchasing and samples', 'Achat direct et échantillons', '直接購入とサンプル'),
+			t('Acompañamiento de especialistas', 'Support from local specialists', 'Accompagnement de spécialistes', '専門家のサポート'),
+		],
+		itinerario: [
+			t('Bienvenida y diagnóstico de necesidades', 'Welcome and needs assessment', 'Accueil et analyse des besoins', '歓迎とニーズのヒアリング'),
+			t('Visita a talleres y proveedores seleccionados', 'Visits to selected workshops and suppliers', 'Visite d’ateliers et fournisseurs sélectionnés', '選定された工房・サプライヤーの訪問'),
+			t('Revisión de procesos, materiales y muestras', 'Review of processes, materials and samples', 'Revue des procédés, matériaux et échantillons', '工程・素材・サンプルの確認'),
+			t('Cierre y seguimiento comercial', 'Closing and business follow-up', 'Clôture et suivi commercial', '締めくくりと商談フォロー'),
+		],
+		fichas: [
+			ficha(
+				t('Ficha técnica', 'Technical sheet', 'Fiche technique', '技術資料'),
+				'ficha-suppliers-tour-emprendedores.pdf',
+			),
 		],
 	},
 ];
@@ -246,11 +302,6 @@ export function getExperienceById(id: number | string): Experience | undefined {
 
 export function getExperienceBySlug(slug: string): Experience | undefined {
 	return experiences.find((experience) => experience.slug === slug);
-}
-
-/** Ids de galería local que acompañan a cada ficha de experiencia. */
-export function galleryIdsFor(id: number): number[] {
-	return [id, ((id + 3) % 12) + 1, ((id + 7) % 12) + 1];
 }
 
 export { downloadLabel };

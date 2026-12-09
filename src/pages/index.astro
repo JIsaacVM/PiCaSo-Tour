@@ -9,7 +9,6 @@ import TestimonialsAndBlog from '../components/TestimonialsAndBlog.astro';
 import TourGallery from '../components/TourGallery.astro';
 import { getSheetDataSafe } from '../data/sheet';
 import { homeI18nKeys, mergeTranslations } from '../data/site-content';
-import { experiences } from '../data/experiences';
 import { galleryImages } from '../data/local-images';
 
 // Vercel guarda la página 60 s en caché: los cambios del Sheet se ven en ~1 minuto
@@ -19,8 +18,8 @@ Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-re
 const apiData = await getSheetDataSafe();
 const translations = mergeTranslations(apiData.translations);
 
-// Si el Sheet falla o responde vacío, la home sigue completa con recursos locales.
-const tours = apiData.tours.length > 0 ? apiData.tours : experiences.map(({ id }) => ({ id }));
+// Si el Sheet falla o responde vacío, <Tours> completa las 6 experiencias locales.
+const tours = apiData.tours;
 const gallery =
 	apiData.gallery.length > 0
 		? apiData.gallery
@@ -37,7 +36,7 @@ const gallery =
 >
 	<Hero />
 	<TrustSignals />
-	<About />
+	<About translations={translations} />
 	<Commitments />
 	<Tours tours={tours} />
 	<TourGallery gallery={gallery} />

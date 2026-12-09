@@ -1,0 +1,113 @@
+---
+/**
+ * Galería de fotos extra de una experiencia.
+ *
+ * Las imágenes llegan ya normalizadas desde la capa de datos (Sheet → Drive),
+ * así que aquí solo se renderizan. La cuadrícula se adapta a 1, 2, 3, 4 o más
+ * fotos y cada una abre un visor modal accesible.
+ *
+ * La sección y el visor se renderizan siempre (ocultos si no hay fotos) para
+ * que la sincronización en vivo pueda agregar imágenes sin recargar la página.
+ */
+export interface Props {
+	images: string[];
+	tourTitle: string;
+}
+
+const { images, tourTitle } = Astro.props;
+const hasImages = images.length > 0;
+---
+
+<section data-tour-gallery-section hidden={!hasImages} aria-labelledby="tour-gallery-title" class="mt-12 mb-12">
+	<h2
+		id="tour-gallery-title"
+		class="text-2xl md:text-3xl font-bold mb-2 font-serif"
+		style="color: var(--text-color);"
+		data-i18n="tour-gallery-title"
+	>
+		Galería de la experiencia
+	</h2>
+	<p class="mb-5 text-sm font-light" style="color: var(--subtext-color);" data-i18n="tour-gallery-photos">
+		Fotos del tour
+	</p>
+
+	<ul data-tour-gallery-list class="columns-1 gap-4 sm:columns-2 lg:columns-3">
+		{images.map((src, index) => (
+			<li class="mb-4 w-full break-inside-avoid">
+				<button
+					type="button"
+					class="tour-gallery-item group relative block w-full cursor-zoom-in overflow-hidden rounded-2xl border border-[#D4A373]/70 bg-[#EED9C4] text-left shadow-md transition-shadow duration-300 hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]"
+				>
+					<img
+						src={src}
+						alt={`${tourTitle} — ${index + 1}`}
+						loading="lazy"
+						decoding="async"
+						referrerpolicy="no-referrer"
+						class="block h-auto min-h-[140px] w-full bg-[#EED9C4] transition-transform duration-500 group-hover:scale-[1.02]"
+					/>
+					<span class="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true"></span>
+					<span class="absolute bottom-3 right-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#3D2C1E] opacity-0 shadow transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden="true">
+						<svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+					</span>
+					<span class="sr-only"><span data-i18n="tour-gallery-zoom">Ampliar foto</span> — {tourTitle} {index + 1}</span>
+				</button>
+			</li>
+		))}
+	</ul>
+</section>
+
+<dialog
+	id="tour-gallery-lightbox"
+	class="m-auto max-h-[92vh] max-w-[95vw] overflow-visible bg-transparent p-0 backdrop:bg-black/85"
+>
+	<div class="relative">
+		<img
+			id="tour-gallery-lightbox-img"
+			src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
+			alt=""
+			width="1200"
+			height="900"
+			decoding="async"
+			referrerpolicy="no-referrer"
+			class="mx-auto max-h-[80vh] max-w-[95vw] rounded-2xl object-contain"
+		/>
+		<button
+			id="tour-gallery-lightbox-close"
+			type="button"
+			aria-label="Cerrar galería"
+			data-i18n-aria-label="tour-gallery-close"
+			class="absolute -right-3 -top-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-lg font-bold text-black shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]"
+		>
+			<span aria-hidden="true">✕</span>
+		</button>
+	</div>
+</dialog>
+
+<script>
+	const dialog = document.getElementById('tour-gallery-lightbox') as HTMLDialogElement | null;
+	const lightboxImage = document.getElementById('tour-gallery-lightbox-img') as HTMLImageElement | null;
+
+	// Delegación: la lista se puede volver a pintar al sincronizar el Sheet.
+	document.addEventListener('click', (event) => {
+		const target = event.target as HTMLElement;
+		const button = target.closest<HTMLButtonElement>('.tour-gallery-item');
+		if (!button) return;
+		const image = button.querySelector('img');
+		if (!dialog || !lightboxImage || !image) return;
+		lightboxImage.src = image.src;
+		lightboxImage.alt = image.alt;
+		dialog.showModal();
+	});
+
+	dialog?.addEventListener('click', (event) => {
+		const target = event.target as HTMLElement;
+		if (target === dialog || target.id === 'tour-gallery-lightbox-close') dialog.close();
+	});
+
+	dialog?.addEventListener('keydown', (event) => {
+		if (event.key !== 'Escape') return;
+		event.preventDefault();
+		dialog.close();
+	});
+</script>

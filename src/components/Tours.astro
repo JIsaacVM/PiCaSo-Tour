@@ -1,73 +1,16 @@
 ---
-import { resolveTourImage } from '../data/local-images';
-import { getExperienceById, whatsappLink } from '../data/experiences';
+import { buildTours } from '../data/tours';
 
 export interface Props {
-    tours: Record<string, any>[];
+    tours?: Record<string, any>[];
 }
 
-// Las filas del Sheet llegan planas (ej. titulo_es, titulo_en...).
-// Aquí se convierten al formato { titulo: {es,en,fr,jp}, descripcion: {...} }.
-// Ignora mayúsculas, acentos, espacios y guiones en los encabezados:
-// "titulo_es", "Título ES", "titulo-es" y "tituloEs" funcionan igual.
-const norm = (s: string) =>
-    String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
-
-const tours = (Astro.props.tours ?? []).map((row) => {
-    const r: Record<string, any> = {};
-    for (const [k, v] of Object.entries(row)) r[norm(k)] = v;
-
-    // Devuelve el primer valor no vacío entre varios nombres de columna posibles.
-    const pick = (names: string[]) => {
-        for (const n of names) {
-            if (r[n] !== undefined && r[n] !== '') return r[n];
-        }
-        return undefined;
-    };
-
-    const byLang = (bases: string[]) => {
-        // Si la API ya manda un objeto { es, en, fr, jp }, se respeta.
-        const obj = bases.map((b) => r[b]).find((v) => v && typeof v === 'object');
-        if (obj) return obj;
-        const es = String(pick(bases.map((b) => b + 'es')) ?? pick(bases) ?? '');
-        return {
-            es,
-            en: String(pick(bases.map((b) => b + 'en')) ?? es),
-            fr: String(pick(bases.map((b) => b + 'fr')) ?? es),
-            jp: String(pick(bases.flatMap((b) => [b + 'jp', b + 'ja'])) ?? es),
-        };
-    };
-
-    // Si Google Sheets entrega el precio como número, se le da formato de pesos.
-    const rawPrice = r['precio'];
-    const precio =
-        typeof rawPrice === 'number'
-            ? `$${rawPrice.toLocaleString('es-MX')} MXN`
-            : String(rawPrice ?? '').trim();
-
-    const id = String(r['id'] ?? '');
-    const imagen = resolveTourImage(String(r['imagen'] ?? ''), id);
-    const local = getExperienceById(id);
-
-    // Las experiencias base del cliente tienen prioridad sobre el Sheet.
-    const titulo = local?.titulo ?? byLang(['titulo']);
-    const descripcion = local?.descripcion ?? byLang(['desc', 'descripcion']);
-    const categoria = local?.categoria;
-
-    return {
-        id,
-        slug: local?.slug,
-        titulo,
-        descripcion,
-        categoria,
-        duracion: String(r['duracion'] ?? ''),
-        precio,
-        imagen: imagen.src,
-        imagenWidth: imagen.width,
-        imagenHeight: imagen.height,
-        waLink: whatsappLink(titulo.es),
-    };
-});
+// El Sheet llega plano (titulo_es, desc_en, duracion...) y se normaliza en una
+// sola capa compartida con las páginas de detalle, incluido el PDF ya validado.
+const tours = buildTours(Astro.props.tours ?? []).map((tour) => ({
+    ...tour,
+    pdfHref: tour.pdf_url,
+}));
 ---
 <section id="experiencias" class="py-24 px-6 border-y border-[#D4A373]/50" style="background-color: var(--card-bg);">
     <div class="text-center max-w-2xl mx-auto mb-16 reveal-on-scroll">
@@ -75,52 +18,50 @@ const tours = (Astro.props.tours ?? []).map((row) => {
         <p class="font-light" style="color: var(--subtext-color);" data-i18n="exp-subtitle">Conoce nuestros recorridos temáticos de descubrimiento económico, aventura y turismo regenerativo.</p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
+    <div data-tours-grid class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
         {tours.map((tour, index) => (
-            <article class="group relative flex flex-col rounded-3xl border border-[#D4A373] overflow-hidden shadow-xl hover:shadow-2xl hover:border-[#A94438] hover:-translate-y-2 transition-all duration-500 reveal-on-scroll" style={`background-color: var(--bg-color); --reveal-delay: ${(index % 3) * 100}ms;`}>
+            <article data-tour-id={tour.id} data-tour-slug={tour.slug ?? ''} class="group relative flex flex-col rounded-3xl border border-[#D4A373] overflow-hidden shadow-xl hover:shadow-2xl hover:border-[#A94438] hover:-translate-y-2 transition-all duration-500 reveal-on-scroll" style={`background-color: var(--bg-color); --reveal-delay: ${(index % 3) * 100}ms;`}>
 
                 <!-- Imagen con costura de piel -->
-                <div class="relative h-64 overflow-hidden bg-[#EED9C4]">
+                <div data-tour-media class="relative h-64 overflow-hidden bg-[#EED9C4]">
                     {tour.imagen ? (
                         <img
-                            src={tour.imagen}
-                            alt={tour.titulo.es}
-                            width={tour.imagenWidth || 1200}
-                            height={tour.imagenHeight || 800}
+                            data-tour-image
+                            src={tour.imagen.src}
+                            alt={tour.titulo.es || 'PiCaSo Tours'}
+                            width={tour.imagen.width || 1200}
+                            height={tour.imagen.height || 800}
                             loading="lazy"
                             decoding="async"
                             referrerpolicy="no-referrer"
                             class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                         />
                     ) : (
-                        <div class="absolute inset-0 flex items-center justify-center text-[#5C4033] font-serif italic font-bold">Tour PiCaSo</div>
+                        <div data-tour-image-placeholder class="absolute inset-0 flex items-center justify-center text-[#5C4033] font-serif italic font-bold" data-i18n="tour-placeholder">Tour PiCaSo</div>
                     )}
 
                     <div class="absolute inset-0 bg-gradient-to-t from-[#241C15]/70 via-transparent to-[#241C15]/10"></div>
                     <div class="absolute inset-3 rounded-2xl border-2 border-dashed border-white/50 group-hover:border-white/90 transition-colors duration-500 pointer-events-none"></div>
 
-                    {tour.duracion && (
-                        <span class="absolute top-6 left-6 inline-flex items-center gap-1.5 bg-[#F5EBE1] text-[#A94438] text-xs font-bold uppercase tracking-widest px-3.5 py-1.5 rounded-full border border-[#D4A373] shadow-md">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-                            {tour.duracion}
-                        </span>
-                    )}
+                    <span data-tour-duration hidden={!tour.duracion} class="absolute top-6 left-6 inline-flex items-center gap-1.5 bg-[#F5EBE1] text-[#A94438] text-xs font-bold uppercase tracking-widest px-3.5 py-1.5 rounded-full border border-[#D4A373] shadow-md">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                        <span data-tour-duration-text>{tour.duracion}</span>
+                    </span>
 
-                    {tour.categoria && (
-                        <span class="absolute top-6 right-6 max-w-[55%] truncate bg-[#3D2C1E] text-[#F5EBE1] text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full border border-[#D4A373]/60 shadow-md"
-                            data-es={tour.categoria.es}
-                            data-en={tour.categoria.en}
-                            data-fr={tour.categoria.fr}
-                            data-jp={tour.categoria.jp}>
-                            {tour.categoria.es}
-                        </span>
-                    )}
+                    <span data-tour-category hidden={!tour.categoria} class="absolute top-6 right-6 max-w-[55%] truncate bg-[#3D2C1E] text-[#F5EBE1] text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full border border-[#D4A373]/60 shadow-md"
+                        data-es={tour.categoria?.es}
+                        data-en={tour.categoria?.en}
+                        data-fr={tour.categoria?.fr}
+                        data-jp={tour.categoria?.jp}>
+                        {tour.categoria?.es}
+                    </span>
                 </div>
 
                 <!-- Contenido -->
                 <div class="flex flex-col flex-grow p-6 md:p-7">
                     <h3 class="text-2xl md:text-[1.7rem] font-bold leading-tight mb-3 font-serif tour-title" style="color: var(--text-color);">
                         <a
+                            data-tour-title
                             href={tour.slug ? `/experiencias/${tour.slug}` : tour.waLink}
                             target={tour.slug ? undefined : '_blank'}
                             rel={tour.slug ? undefined : 'noopener noreferrer'}
@@ -133,7 +74,7 @@ const tours = (Astro.props.tours ?? []).map((row) => {
                         </a>
                     </h3>
 
-                    <p class="text-sm leading-relaxed font-light line-clamp-4 mb-6 tour-desc" style="color: var(--subtext-color);"
+                    <p data-tour-desc class="text-sm leading-relaxed font-light line-clamp-4 mb-6 tour-desc" style="color: var(--subtext-color);"
                         data-es={tour.descripcion.es}
                         data-en={tour.descripcion.en}
                         data-fr={tour.descripcion.fr}
@@ -141,22 +82,31 @@ const tours = (Astro.props.tours ?? []).map((row) => {
                         {tour.descripcion.es}
                     </p>
 
-                    {tour.slug && (
-                        <a href={`/experiencias/${tour.slug}`} class="mb-5 self-start text-sm font-bold text-[#A94438] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]" data-i18n="exp-details">
+                    <div data-tour-links hidden={!tour.slug && !tour.pdfHref} class="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+                        <a data-tour-detail href={tour.slug ? `/experiencias/${tour.slug}` : '#'} hidden={!tour.slug} class="self-start text-sm font-bold text-[#A94438] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]" data-i18n="exp-details">
                             Ver experiencia
                         </a>
-                    )}
+                        <a
+                            data-tour-pdf
+                            href={tour.pdfHref ?? '#'}
+                            hidden={!tour.pdfHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="tour-pdf-btn inline-flex items-center gap-1.5 self-start text-sm font-bold text-[#3D2C1E] hover:text-[#A94438] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]"
+                        >
+                            <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 15h6M9 18h4"/></svg>
+                            <span data-i18n="tour-download-pdf">Descargar itinerario (PDF)</span>
+                        </a>
+                    </div>
 
                     <!-- Pie: precio + reservar -->
                     <div class="mt-auto pt-5 border-t-2 border-dashed border-[#D4A373]/60 flex items-center justify-between gap-3">
-                        {tour.precio && (
-                            <div class="min-w-0">
-                                <span class="block text-[10px] font-bold uppercase tracking-widest" style="color: var(--subtext-color);" data-i18n="tour-from">Desde</span>
-                                <span class="block font-serif text-2xl font-bold leading-none text-[#A94438]">{tour.precio}</span>
-                            </div>
-                        )}
+                        <div data-tour-price hidden={!tour.precio} class="min-w-0">
+                            <span class="block text-[10px] font-bold uppercase tracking-widest" style="color: var(--subtext-color);" data-i18n="tour-from">Desde</span>
+                            <span data-tour-price-value class="block font-serif text-2xl font-bold leading-none text-[#A94438]">{tour.precio}</span>
+                        </div>
 
-                        <a href={tour.waLink || "https://wa.me/524771668537"} target="_blank" rel="noopener noreferrer" class="ml-auto inline-flex items-center gap-2 bg-[#3D2C1E] hover:bg-[#A94438] text-white font-bold px-5 py-3 rounded-full border border-[#D4A373]/40 text-sm transition-all duration-300 shadow-md hover:scale-105 active:scale-95">
+                        <a data-tour-book href={tour.waLink || "https://wa.me/524771668537"} target="_blank" rel="noopener noreferrer" class="ml-auto inline-flex items-center gap-2 bg-[#3D2C1E] hover:bg-[#A94438] text-white font-bold px-5 py-3 rounded-full border border-[#D4A373]/40 text-sm transition-all duration-300 shadow-md hover:scale-105 active:scale-95">
                             <span data-i18n="btn-book">Reservar</span>
                             <svg class="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                         </a>

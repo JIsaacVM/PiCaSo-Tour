@@ -2,6 +2,8 @@
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
 import SocialBar from '../components/SocialBar.astro';
+import LiveSheetSync from '../components/LiveSheetSync.astro';
+import { siteTranslations } from '../data/site-content';
 
 interface Props {
 	title?: string;
@@ -10,6 +12,8 @@ interface Props {
 	i18nKeys?: string[];
 	preloadImage?: string;
 	home?: boolean;
+	/** Slug de la experiencia, para refrescar la ficha de detalle en vivo. */
+	liveTourSlug?: string;
 }
 
 const {
@@ -19,6 +23,7 @@ const {
 	i18nKeys,
 	preloadImage,
 	home = true,
+	liveTourSlug,
 } = Astro.props;
 
 // Solo se envía al navegador el diccionario usado por esta página.
@@ -29,6 +34,15 @@ const pageTranslations: Record<string, any> = i18nKeys
 				.map((key) => [key, translations[key]]),
 		)
 	: translations;
+
+// Valores de reserva para las claves que no lleguen en la hoja. La respuesta
+// del Sheet se aplica encima, así que sus textos mandan siempre.
+const pageKeys = i18nKeys ?? Object.keys(pageTranslations);
+const localDefaults: Record<string, any> = Object.fromEntries(
+	pageKeys
+		.filter((key) => Boolean(siteTranslations[key]))
+		.map((key) => [key, siteTranslations[key]]),
+);
 
 const whatsappMessage = 'Hola PiCaSo Tours, me gustaría información sobre sus experiencias...';
 const whatsappHref = `https://wa.me/524771668537?text=${encodeURIComponent(whatsappMessage)}`;
@@ -153,7 +167,7 @@ const whatsappHref = `https://wa.me/524771668537?text=${encodeURIComponent(whats
 					<span data-i18n="values-list">Pasión, Innovación, Cultura, Arte, Sustentabilidad, Orgullo, Regeneración y Colaboración local.</span>
 				</p>
 				<p class="text-xs text-gray-300 mb-2" data-i18n="footer-hours">Horario: lunes a viernes 9:00–18:00 h · sábados 9:00–14:00 h</p>
-				<p class="text-xs text-gray-300 mb-2" data-i18n="footer-location">Ubicación: Pedregal de las Cruces 438, Col. Anturios, C.P. 37289 León, Gto., México</p>
+				<p class="text-xs text-gray-300 mb-2" data-i18n="footer-address">Ubicación: Pedregal de las Cruces 438, Col. Anturios, C.P. 37289 León, Gto., México</p>
 				<p class="text-xs mb-4">
 					<a href={whatsappHref} target="_blank" rel="noopener noreferrer" class="font-bold underline decoration-[#D4A373] underline-offset-2 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A373]" data-i18n="footer-phone">Teléfono y WhatsApp: 477 166 8537</a>
 				</p>
@@ -164,13 +178,27 @@ const whatsappHref = `https://wa.me/524771668537?text=${encodeURIComponent(whats
 			</div>
 		</footer>
 
-		<script define:vars={{ sheetTranslations: pageTranslations }}>
-			const translations = sheetTranslations;
+		<LiveSheetSync slug={liveTourSlug} />
+
+		<script define:vars={{ sheetTranslations: pageTranslations, localDefaults }}>
+			let translations = sheetTranslations;
 			const langSelect = document.getElementById('langSelect');
 			const themeToggle = document.getElementById('themeToggle');
 
 			let currentLang = localStorage.getItem('picaso_lang') || 'es';
 			let currentTheme = localStorage.getItem('picaso_theme') || 'light';
+
+			// Solo se permite el <strong> generado a partir de **texto**; cualquier
+			// HTML que venga del Sheet se muestra como texto escapado.
+			function renderRichText(value) {
+				return String(value ?? '')
+					.replace(/&/g, '&amp;')
+					.replace(/</g, '&lt;')
+					.replace(/>/g, '&gt;')
+					.replace(/"/g, '&quot;')
+					.replace(/'/g, '&#39;')
+					.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+			}
 
 			if (currentTheme === 'dark') {
 				document.documentElement.classList.add('dark');
@@ -186,13 +214,24 @@ const whatsappHref = `https://wa.me/524771668537?text=${encodeURIComponent(whats
 				document.querySelectorAll('[data-i18n]').forEach((el) => {
 					const key = el.getAttribute('data-i18n');
 					if (translations && translations[key] && translations[key][lang]) {
-						el.textContent = translations[key][lang];
+						const value = translations[key][lang];
+						if (el.hasAttribute('data-i18n-html')) {
+							el.innerHTML = renderRichText(value);
+						} else {
+							el.textContent = value;
+						}
 					}
 				});
 
 				document.querySelectorAll('[data-es]').forEach((el) => {
 					const text = el.getAttribute(`data-${lang}`);
-					if (text) el.textContent = text;
+					if (text) {
+						if (el.hasAttribute('data-i18n-html')) {
+							el.innerHTML = renderRichText(text);
+						} else {
+							el.textContent = text;
+						}
+					}
 				});
 
 				document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
@@ -205,6 +244,17 @@ const whatsappHref = `https://wa.me/524771668537?text=${encodeURIComponent(whats
 
 			// El HTML ya viene en español: no se reescribe el DOM si no hay cambio de idioma.
 			if (currentLang !== 'es') updateLanguage(currentLang);
+
+			// Puente para la sincronización en vivo: la respuesta del Sheet
+			// sobrescribe los textos locales y se vuelve a aplicar el idioma
+			// activo para que ES/EN/FR/JP muestren el contenido más reciente.
+			window.__PICASO_APPLY_TRANSLATIONS__ = (freshSheet) => {
+				translations = { ...localDefaults, ...(freshSheet || {}) };
+				window.__PICASO_DATA__ = window.__PICASO_DATA__ || {};
+				window.__PICASO_DATA__.translations = translations;
+				updateLanguage(currentLang);
+				return translations;
+			};
 
 			if (langSelect) {
 				langSelect.addEventListener('change', (e) => {
@@ -241,6 +291,13 @@ const whatsappHref = `https://wa.me/524771668537?text=${encodeURIComponent(whats
 			document.querySelectorAll('.reveal-on-scroll').forEach((el) => {
 				revealObserver.observe(el);
 			});
+
+			// La sincronización en vivo pinta tarjetas y fotos nuevas después de
+			// `load`; este puente las registra en el mismo observador para que
+			// conserven la animación de entrada en lugar de aparecer de golpe.
+			window.__PICASO_OBSERVE_REVEAL__ = (elements) => {
+				for (const el of elements) revealObserver.observe(el);
+			};
 		</script>
 	</body>
 </html>

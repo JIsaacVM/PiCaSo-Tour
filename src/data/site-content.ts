@@ -42,16 +42,16 @@ export const siteTranslations: Record<string, LocalizedText> = {
 	),
 
 	'history-p1': txt(
-		'Fundado en 2014, PiCaSo Tours nació para operar el famoso recorrido turístico de identidad local “Ruta PiCaSo” en los lugares más representativos del sector Piel-Calzado-Sombrero. Hemos recibido a más de 10,000 visitantes nacionales e internacionales.',
-		'Founded in 2014, PiCaSo Tours was created to operate the famous “Ruta PiCaSo” local identity tour through the most representative places of the Leather–Footwear–Hat sector. We have welcomed more than 10,000 national and international visitors.',
-		'Fondé en 2014, PiCaSo Tours est né pour exploiter le célèbre circuit d’identité locale « Ruta PiCaSo » dans les lieux les plus représentatifs du secteur Cuir-Chaussure-Chapeau. Nous avons accueilli plus de 10 000 visiteurs nationaux et internationaux.',
-		'2014年に設立されたPiCaSo Toursは、革・靴・帽子分野の最も代表的な場所で有名な地域アイデンティティツアー「Ruta PiCaSo」を運営するために生まれました。これまでに1万人以上の国内外の訪問者をお迎えしています。',
+		'**Fundado en 2014**, PiCaSo Tours nació para operar el famoso recorrido turístico de identidad local “Ruta PiCaSo” en los lugares más representativos del sector Piel-Calzado-Sombrero. Hemos recibido a **más de 10,000 visitantes nacionales e internacionales**.',
+		'**Founded in 2014**, PiCaSo Tours was created to operate the famous “Ruta PiCaSo” local identity tour through the most representative places of the Leather–Footwear–Hat sector. We have welcomed **more than 10,000 national and international visitors**.',
+		'**Fondé en 2014**, PiCaSo Tours est né pour exploiter le célèbre circuit d’identité locale « Ruta PiCaSo » dans les lieux les plus représentatifs du secteur Cuir-Chaussure-Chapeau. Nous avons accueilli **plus de 10 000 visiteurs nationaux et internationaux**.',
+		'**2014年に設立**されたPiCaSo Toursは、革・靴・帽子分野の最も代表的な場所で有名な地域アイデンティティツアー「Ruta PiCaSo」を運営するために生まれました。これまでに**1万人以上の国内外の訪問者**をお迎えしています。',
 	),
 	'history-p2': txt(
-		'Galardonados con el Premio Estatal (2014) a la Idea Innovadora y con el Premio Nacional (2016) a la Diversificación del Producto Turístico Mexicano en la categoría Turismo cultural y certificados por Biosphere Responsible Tourism y Marca Gto.',
-		'Awarded the State Prize (2014) for Innovative Idea and the National Prize (2016) for Diversification of the Mexican Tourism Product in the Cultural Tourism category, and certified by Biosphere Responsible Tourism and Marca Gto.',
-		'Récompensé par le Prix d’État (2014) de l’Idée innovante et le Prix national (2016) de la Diversification du produit touristique mexicain dans la catégorie Tourisme culturel, et certifié par Biosphere Responsible Tourism et Marca Gto.',
-		'2014年の州知事賞（革新的アイデア部門）と2016年の全国賞（メキシコ観光商品多様化部門・文化観光カテゴリー）を受賞し、Biosphere Responsible TourismおよびMarca Gtoの認証を取得しています。',
+		'**Galardonados** con el Premio Estatal (2014) a la Idea Innovadora y con el Premio Nacional (2016) a la Diversificación del Producto Turístico Mexicano en la categoría Turismo cultural y **certificados por Biosphere Responsible Tourism y Marca Gto**.',
+		'**Awarded** the State Prize (2014) for Innovative Idea and the National Prize (2016) for Diversification of the Mexican Tourism Product in the Cultural Tourism category, and **certified by Biosphere Responsible Tourism and Marca Gto**.',
+		'**Récompensé** par le Prix d’État (2014) de l’Idée innovante et le Prix national (2016) de la Diversification du produit touristique mexicain dans la catégorie Tourisme culturel, et **certifié par Biosphere Responsible Tourism et Marca Gto**.',
+		'**2014年の州知事賞**（革新的アイデア部門）と**2016年の全国賞**（メキシコ観光商品多様化部門・文化観光カテゴリー）を受賞し、**Biosphere Responsible TourismおよびMarca Gtoの認証**を取得しています。',
 	),
 	'mission-desc': txt(
 		'Ofrecer experiencias turísticas vivenciales que valoricen el patrimonio cultural, natural y productivo de León y sus alrededores, con un enfoque sustentable y regenerativo, en colaboración con actores de identidad local.',
@@ -163,14 +163,184 @@ export const siteTranslations: Record<string, LocalizedText> = {
 		'体験を見る',
 	),
 
+	// Sección Compromisos: claves nuevas que se controlan desde la pestaña
+	// `Textos`. Se mantienen las `commit-*` anteriores como compatibilidad.
+	'compromiso-badge': txt(
+		'Turismo regenerativo',
+		'Regenerative tourism',
+		'Tourisme régénératif',
+		'再生型観光',
+	),
+	'compromiso-title': txt(
+		'Viajar para dejar una huella positiva',
+		'Travel to leave a positive footprint',
+		'Voyager pour laisser une empreinte positive',
+		'正の足跡を残す旅',
+	),
+	'compromiso-subtitle': txt(
+		'En PiCaSo Tours nos comprometemos a diseñar experiencias turísticas sostenibles y regenerativas. Queremos que cada recorrido cuide lo que hace único a cada destino y contribuya al bienestar de su gente y su naturaleza.',
+		'At PiCaSo Tours we are committed to designing sustainable and regenerative tourism experiences. We want every journey to care for what makes each destination unique and to contribute to the well-being of its people and nature.',
+		'Chez PiCaSo Tours, nous nous engageons à concevoir des expériences touristiques durables et régénératives. Nous voulons que chaque parcours préserve ce qui rend chaque destination unique et contribue au bien-être de sa population et de sa nature.',
+		'PiCaSo Toursでは、持続可能で再生的な観光体験を設計することをお約束します。すべての旅が、各目的地を唯一無二にするものを守り、人々と自然の幸福に貢献することを目指します。',
+	),
+	'compromiso-1-title': txt(
+		'Resaltar la identidad local',
+		'Highlight local identity',
+		'Mettre en valeur l’identité locale',
+		'地域のアイデンティティを際立たせる',
+	),
+	'compromiso-1-desc': txt(
+		'Diseñamos experiencias que buscan dar valor a la historia, la cultura, los oficios y el saber hacer que distinguen a cada destino.',
+		'We design experiences that seek to value the history, culture, crafts and know-how that distinguish each destination.',
+		'Nous concevons des expériences qui cherchent à valoriser l’histoire, la culture, les métiers et le savoir-faire qui distinguent chaque destination.',
+		'各目的地を特徴づける歴史、文化、職人技、知恵を価値あるものにする体験を設計します。',
+	),
+	'compromiso-2-title': txt(
+		'Preservar el entorno natural',
+		'Preserve the natural environment',
+		'Préserver l’environnement naturel',
+		'自然環境を守る',
+	),
+	'compromiso-2-desc': txt(
+		'Nos comprometemos a promover el respeto por la naturaleza y a trabajar para reducir los impactos negativos de nuestras actividades.',
+		'We are committed to promoting respect for nature and working to reduce the negative impacts of our activities.',
+		'Nous nous engageons à promouvoir le respect de la nature et à réduire les impacts négatifs de nos activités.',
+		'自然を尊重し、私たちの活動による悪影響を減らすよう努めます。',
+	),
+	'compromiso-3-title': txt(
+		'Fomentar las compras locales',
+		'Foster local purchases',
+		'Favoriser les achats locaux',
+		'地元での購入を促す',
+	),
+	'compromiso-3-desc': txt(
+		'Buscamos impulsar el consumo de productos y servicios locales, para favorecer a productores, artesanos y negocios de los destinos.',
+		'We seek to boost the consumption of local products and services, supporting producers, artisans and businesses in the destinations.',
+		'Nous cherchons à dynamiser la consommation de produits et services locaux, pour soutenir les producteurs, artisans et commerces des destinations.',
+		'生産者、職人、地元事業者を支援するため、地元の製品とサービスの利用を促進します。',
+	),
+	'compromiso-4-title': txt(
+		'Empoderar a las comunidades',
+		'Empower communities',
+		'Autonomiser les communautés',
+		'地域コミュニティをエンパワーする',
+	),
+	'compromiso-4-desc': txt(
+		'Queremos fortalecer la participación de las comunidades locales y abrir oportunidades para que compartan sus conocimientos y se beneficien del turismo.',
+		'We want to strengthen the participation of local communities and open opportunities for them to share their knowledge and benefit from tourism.',
+		'Nous voulons renforcer la participation des communautés locales et ouvrir des opportunités pour qu’elles partagent leurs connaissances et bénéficient du tourisme.',
+		'地域コミュニティの参加を強化し、知識を共有し観光から恩恵を受ける機会を開きます。',
+	),
+	'compromiso-5-title': txt(
+		'Mejorar los ecosistemas',
+		'Improve ecosystems',
+		'Améliorer les écosystèmes',
+		'生態系を改善する',
+	),
+	'compromiso-5-desc': txt(
+		'Aspiramos a ir más allá de la conservación, contribuyendo a la recuperación y mejora de los ecosistemas.',
+		'We aim to go beyond conservation, contributing to the recovery and improvement of ecosystems.',
+		'Nous aspirons à aller au-delà de la conservation, en contribuant à la récupération et à l’amélioration des écosystèmes.',
+		'保全を超えて、生態系の回復と改善に貢献することを目指します。',
+	),
+	'compromiso-cta-text': txt(
+		'Construyamos juntos un turismo sostenible y regenerativo. Tú también puedes participar: respeta y mejora los lugares que visitas, valora el trabajo de quienes te reciben y elige productos locales.',
+		'Let’s build sustainable and regenerative tourism together. You can take part too: respect and improve the places you visit, value the work of those who welcome you, and choose local products.',
+		'Construisons ensemble un tourisme durable et régénératif. Vous aussi pouvez participer : respectez et améliorez les lieux que vous visitez, valorisez le travail de ceux qui vous accueillent et choisissez des produits locaux.',
+		'持続可能で再生的な観光を一緒に作りましょう。あなたも参加できます。訪れる場所を尊重し改善し、迎えてくれる人々の仕事を価値あるものにし、地元製品を選びましょう。',
+	),
+	'compromiso-cta-btn': txt(
+		'Conoce nuestras experiencias',
+		'Explore our experiences',
+		'Découvrez nos expériences',
+		'体験を見る',
+	),
+
+	// Valores (ocho píldoras de la sección "Nosotros").
+	'valor-1': txt('Pasión', 'Passion', 'Passion', '情熱'),
+	'valor-2': txt('Innovación', 'Innovation', 'Innovation', '革新'),
+	'valor-3': txt('Cultura', 'Culture', 'Culture', '文化'),
+	'valor-4': txt('Arte', 'Art', 'Art', '芸術'),
+	'valor-5': txt('Sustentabilidad', 'Sustainability', 'Durabilité', '持続可能性'),
+	'valor-6': txt('Orgullo', 'Pride', 'Fierté', '誇り'),
+	'valor-7': txt('Regeneración', 'Regeneration', 'Régénération', '再生'),
+	'valor-8': txt('Colaboración local', 'Local collaboration', 'Collaboration locale', '地域協力'),
+
+	// CTA de la sección Testimonios/Videos.
+	'videos-cta-btn': txt(
+		'Ver más en YouTube',
+		'Watch more on YouTube',
+		'Voir plus sur YouTube',
+		'YouTubeでもっと見る',
+	),
+
+	// Encabezado de la sección Blog.
+	'blog-section-title': txt(
+		'Cultura Zapatera',
+		'Shoemaking Culture',
+		'Culture Cordonnière',
+		'靴づくりの文化',
+	),
+	'blog-section-subtitle': txt(
+		'Artículos y curiosidades sobre la industria legendaria de León.',
+		'Articles and trivia about the legendary industry of León.',
+		'Articles et curiosités sur l’industrie légendaire de León.',
+		'レオンの伝説的な産業に関する記事やトリビア。',
+	),
+
+	// Dirección del pie (clave nueva; `footer-location` se conserva como alias).
+	'footer-address': txt(
+		'Ubicación: Pedregal de las Cruces 438, Col. Anturios, C.P. 37289 León, Gto., México',
+		'Location: Pedregal de las Cruces 438, Col. Anturios, C.P. 37289 León, Guanajuato, Mexico',
+		'Adresse : Pedregal de las Cruces 438, Col. Anturios, C.P. 37289 León, Gto., Mexique',
+		'所在地：Pedregal de las Cruces 438, Col. Anturios, C.P. 37289 レオン、グアナファト、メキシコ',
+	),
+
+	// Sellos de confianza (visibles en la home).
+	'trust-1': txt(
+		'Biosphere Responsible Tourism',
+		'Biosphere Responsible Tourism',
+		'Biosphere Responsible Tourism',
+		'Biosphere Responsible Tourism',
+	),
+	'trust-2': txt('Marca GTO', 'Marca GTO', 'Marca GTO', 'Marca GTO'),
+	'trust-3': txt(
+		'Premio Nacional de Turismo',
+		'National Tourism Award',
+		'Prix National du Tourisme',
+		'国家観光賞',
+	),
+	'trust-4': txt(
+		'Premio Estatal a la Idea Innovadora',
+		'State Award for Innovative Idea',
+		'Prix d’État de l’Idée Innovante',
+		'州革新的アイデア賞',
+	),
+
+	// Textos de interfaz de la ficha de detalle.
+	'detail-location': txt(
+		'PiCaSo Tours · León, Guanajuato',
+		'PiCaSo Tours · León, Guanajuato',
+		'PiCaSo Tours · León, Guanajuato',
+		'PiCaSo Tours · レオン、グアナファト',
+	),
+	'tour-placeholder': txt('Tour PiCaSo', 'PiCaSo Tour', 'Tour PiCaSo', 'PiCaSoツアー'),
+
 	'exp-describe': txt('Descubre esta experiencia', 'Discover this experience', 'Découvrez cette expérience', 'この体験を知る'),
 	'exp-details': txt('Ver experiencia', 'View experience', 'Voir l’expérience', '体験を見る'),
 	'exp-category': txt('Categoría', 'Category', 'Catégorie', 'カテゴリー'),
 	'exp-duration': txt('Duración', 'Duration', 'Durée', '所要時間'),
+	'exp-duration-tbd': txt('Por definir', 'To be defined', 'À définir', '未定'),
+	'exp-price-quote': txt('Cotizar', 'Request a quote', 'Demander un devis', '見積もり依頼'),
 	'exp-highlights': txt('Puntos destacados', 'Highlights', 'Points forts', '見どころ'),
 	'exp-itinerary': txt('Itinerario', 'Itinerary', 'Itinéraire', '行程'),
 	'exp-fichas': txt('Fichas técnicas', 'Technical sheets', 'Fiches techniques', '技術資料'),
 	'exp-download': txt('Descargar la ficha técnica', 'Download the technical sheet', 'Télécharger la fiche technique', '技術資料をダウンロード'),
+	'tour-download-pdf': txt('Descargar itinerario (PDF)', 'Download itinerary (PDF)', 'Télécharger l’itinéraire (PDF)', '旅程をダウンロード（PDF）'),
+	'tour-gallery-title': txt('Galería de la experiencia', 'Experience gallery', 'Galerie de l’expérience', '体験ギャラリー'),
+	'tour-gallery-photos': txt('Fotos del tour', 'Tour photos', 'Photos du tour', 'ツアーの写真'),
+	'tour-gallery-zoom': txt('Ampliar foto', 'View larger photo', 'Agrandir la photo', '写真を拡大'),
+	'tour-gallery-close': txt('Cerrar galería', 'Close gallery', 'Fermer la galerie', 'ギャラリーを閉じる'),
 	'exp-book': txt('Reservar por WhatsApp', 'Book on WhatsApp', 'Réserver sur WhatsApp', 'WhatsAppで予約'),
 	'exp-back': txt('Volver a experiencias', 'Back to experiences', 'Retour aux expériences', '体験一覧に戻る'),
 
@@ -301,7 +471,7 @@ export const commonI18nKeys: string[] = [
 	'btn-book-nav',
 	'footer-rights',
 	'footer-hours',
-	'footer-location',
+	'footer-address',
 	'footer-phone',
 	'footer-legal-label',
 	'footer-privacy',
@@ -311,15 +481,17 @@ export const commonI18nKeys: string[] = [
 
 export const commitmentsI18nKeys: string[] = [
 	...commonI18nKeys,
-	'commit-badge',
-	'commit-title',
-	'commit-intro',
-	'commit-close',
-	'commit-cta',
+	'compromiso-badge',
+	'compromiso-title',
+	'compromiso-subtitle',
+	'compromiso-cta-text',
+	'compromiso-cta-btn',
 	...Array.from({ length: 5 }, (_, index) => [
-		`commit-${index + 1}-title`,
-		`commit-${index + 1}-desc`,
+		`compromiso-${index + 1}-title`,
+		`compromiso-${index + 1}-desc`,
 	]).flat(),
+	...Array.from({ length: 8 }, (_, index) => `valor-${index + 1}`),
+	...Array.from({ length: 4 }, (_, index) => `trust-${index + 1}`),
 ];
 
 export const homeI18nKeys: string[] = [
@@ -341,6 +513,7 @@ export const homeI18nKeys: string[] = [
 	'exp-title',
 	'exp-subtitle',
 	'exp-details',
+	'tour-download-pdf',
 	'tour-from',
 	'btn-book',
 	'gallery-title',
@@ -349,9 +522,9 @@ export const homeI18nKeys: string[] = [
 	...numberedKeys('video-tag-', 8),
 	'test-title',
 	'test-subtitle',
-	'btn-youtube',
-	'blog-title',
-	'blog-subtitle',
+	'videos-cta-btn',
+	'blog-section-title',
+	'blog-section-subtitle',
 	'blog-read-more',
 	'blog-close',
 	...numberedKeys('blog-tag-'),
@@ -359,6 +532,7 @@ export const homeI18nKeys: string[] = [
 	...numberedKeys('blog-p-'),
 	...numberedKeys('blog-full-'),
 	...commitmentsI18nKeys,
+	'tour-placeholder',
 	'trust-stat',
 	'youtube-invite',
 	'reviews-title',
@@ -378,12 +552,20 @@ export const experienceI18nKeys: string[] = [
 	'exp-describe',
 	'exp-fichas',
 	'exp-download',
+	'tour-download-pdf',
+	'tour-gallery-title',
+	'tour-gallery-photos',
+	'tour-gallery-zoom',
+	'tour-gallery-close',
 	'exp-highlights',
 	'exp-itinerary',
 	'exp-duration',
+	'exp-duration-tbd',
+	'exp-price-quote',
 	'exp-category',
 	'exp-book',
 	'tour-from',
+	'detail-location',
 ];
 
 export const legalI18nKeys: string[] = [
@@ -396,9 +578,9 @@ export const legalI18nKeys: string[] = [
 	'legal-terms-text',
 ];
 
-/** Las hojas del Sheet pueden traer traducciones anteriores; las locales ganan. */
+/** La hoja de cálculo manda: sus traducciones sobrescriben los textos locales. */
 export function mergeTranslations(
 	sheetTranslations: Record<string, any> | undefined,
 ): Record<string, LocalizedText> {
-	return { ...(sheetTranslations ?? {}), ...siteTranslations };
+	return { ...siteTranslations, ...(sheetTranslations ?? {}) };
 }

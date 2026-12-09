@@ -1,13 +1,36 @@
 ---
+import { siteTranslations, type LocalizedText } from '../data/site-content';
+
+interface Props {
+	translations?: Record<string, LocalizedText>;
+}
+
+const { translations = {} } = Astro.props;
+
+const escapeHtml = (value: string) =>
+	value
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+		.replace(/"/g, '&quot;')
+		.replace(/'/g, '&#39;');
+
+/** Convierte **texto** en <strong> después de neutralizar cualquier HTML externo. */
+const renderRichText = (value: string) =>
+	escapeHtml(value).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+const historyP1 = translations['history-p1'] ?? siteTranslations['history-p1'];
+const historyP2 = translations['history-p2'] ?? siteTranslations['history-p2'];
+
 const values = [
-	{ es: 'Pasión', en: 'Passion', fr: 'Passion', jp: '情熱' },
-	{ es: 'Innovación', en: 'Innovation', fr: 'Innovation', jp: '革新' },
-	{ es: 'Cultura', en: 'Culture', fr: 'Culture', jp: '文化' },
-	{ es: 'Arte', en: 'Art', fr: 'Art', jp: '芸術' },
-	{ es: 'Sustentabilidad', en: 'Sustainability', fr: 'Durabilité', jp: '持続可能性' },
-	{ es: 'Orgullo', en: 'Pride', fr: 'Fierté', jp: '誇り' },
-	{ es: 'Regeneración', en: 'Regeneration', fr: 'Régénération', jp: '再生' },
-	{ es: 'Colaboración local', en: 'Local collaboration', fr: 'Collaboration locale', jp: '地域協力' },
+	{ key: 'valor-1', es: 'Pasión', en: 'Passion', fr: 'Passion', jp: '情熱' },
+	{ key: 'valor-2', es: 'Innovación', en: 'Innovation', fr: 'Innovation', jp: '革新' },
+	{ key: 'valor-3', es: 'Cultura', en: 'Culture', fr: 'Culture', jp: '文化' },
+	{ key: 'valor-4', es: 'Arte', en: 'Art', fr: 'Art', jp: '芸術' },
+	{ key: 'valor-5', es: 'Sustentabilidad', en: 'Sustainability', fr: 'Durabilité', jp: '持続可能性' },
+	{ key: 'valor-6', es: 'Orgullo', en: 'Pride', fr: 'Fierté', jp: '誇り' },
+	{ key: 'valor-7', es: 'Regeneración', en: 'Regeneration', fr: 'Régénération', jp: '再生' },
+	{ key: 'valor-8', es: 'Colaboración local', en: 'Local collaboration', fr: 'Collaboration locale', jp: '地域協力' },
 ];
 ---
 
@@ -16,11 +39,9 @@ const values = [
         <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
             <div class="reveal-on-scroll">
                 <h2 class="text-4xl md:text-5xl font-bold mb-6 font-serif" style="color: var(--text-color);" data-i18n="history-title">Nuestra Historia</h2>
-                <p class="mb-4 leading-relaxed" style="color: var(--subtext-color);" data-i18n="history-p1">
-                    Fundado en 2014, PiCaSo Tours nació para operar el famoso recorrido turístico de identidad local “Ruta PiCaSo” en los lugares más representativos del sector Piel-Calzado-Sombrero. Hemos recibido a más de 10,000 visitantes nacionales e internacionales.
+                <p class="mb-4 leading-relaxed" style="color: var(--subtext-color);" data-i18n="history-p1" data-i18n-html set:html={renderRichText(historyP1.es)}>
                 </p>
-                <p class="mb-6 leading-relaxed font-semibold" style="color: var(--subtext-color);" data-i18n="history-p2">
-                    Galardonados con el Premio Estatal (2014) a la Idea Innovadora y con el Premio Nacional (2016) a la Diversificación del Producto Turístico Mexicano en la categoría Turismo cultural y certificados por Biosphere Responsible Tourism y Marca Gto.
+                <p class="mb-6 leading-relaxed font-semibold" style="color: var(--subtext-color);" data-i18n="history-p2" data-i18n-html set:html={renderRichText(historyP2.es)}>
                 </p>
                 
                 <div class="flex gap-4 mt-8">
@@ -46,7 +67,7 @@ const values = [
                                 <svg class="w-3.5 h-3.5 shrink-0 text-[#A94438]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                                     <path d="M12 2.5 14 9l6.5 2-6.5 2-2 6.5L10 13l-6.5-2L10 9l2-6.5Z" />
                                 </svg>
-                                <span data-es={value.es} data-en={value.en} data-fr={value.fr} data-jp={value.jp}>{value.es}</span>
+                                <span data-i18n={value.key}>{value.es}</span>
                             </li>
                         ))}
                     </ul>
