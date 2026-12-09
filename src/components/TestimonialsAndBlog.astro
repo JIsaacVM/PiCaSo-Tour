@@ -166,14 +166,15 @@ const fadeMask =
 						<span class="absolute top-4 right-6 font-serif text-5xl font-bold text-[#D4A373]/60 select-none" aria-hidden="true">0{article.n}</span>
 
 						<img
-							src={article.image.src}
-							alt={article.alt}
-							width={article.image.width}
-							height={article.image.height}
-							loading="lazy"
-							decoding="async"
-							class="w-full h-40 object-cover rounded-2xl mb-5 shadow-md"
-						/>
+  src={article.image.src}
+  alt={article.alt}
+  width={article.image.width}
+  height={article.image.height}
+  data-i18n-img={`blog-img-${index + 1}`}
+  loading="lazy"
+  decoding="async"
+  class="w-full h-40 object-cover rounded-2xl mb-5 shadow-md"
+/>
 
 						<div class="text-xs font-bold text-[#E8B98F] mb-2 uppercase tracking-wide blog-tag" data-i18n={article.tagKey}>{text(article.tagKey)}</div>
 						<h3 class="text-xl font-bold mb-3 font-serif leading-snug blog-title" data-i18n={article.titleKey}>{text(article.titleKey)}</h3>

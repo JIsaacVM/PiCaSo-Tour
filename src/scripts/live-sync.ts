@@ -399,6 +399,29 @@ function updateTourDetail(tours: NormalizedTour[], slug: string): void {
 
 	renderTourGallery(tour.galeria, tour.titulo.es);
 }
+function resolveBlogImageUrl(raw: string): string {
+	const driveMatch = raw.match(/\/d\/([a-zA-Z0-9_-]+)/) || raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+	if (driveMatch?.[1]) {
+		return `https://lh3.googleusercontent.com/d/${driveMatch[1]}=w1200`;
+	}
+	return raw;
+}
+
+function updateBlogImages(sheetTranslations: Record<string, any> | undefined): void {
+	if (!sheetTranslations) return;
+	document.querySelectorAll<HTMLImageElement>('img[data-i18n-img]').forEach((img) => {
+		const key = img.dataset.i18nImg;
+		const entry = key ? sheetTranslations[key] : undefined;
+		const rawUrl = typeof entry === 'string' ? entry.trim() : entry?.es?.trim();
+		if (rawUrl && /^https?:\/\//i.test(rawUrl)) {
+			const finalUrl = resolveBlogImageUrl(rawUrl);
+			if (img.getAttribute('src') !== finalUrl) {
+				img.referrerPolicy = 'no-referrer';
+				img.src = finalUrl;
+			}
+		}
+	});
+}
 
 function applyTranslations(sheetTranslations: Record<string, any> | undefined) {
 	if (!sheetTranslations) return undefined;
@@ -497,6 +520,9 @@ async function syncWithSheet(): Promise<void> {
 				? sheetTranslations
 				: undefined,
 		);
+
+		updateBlogImages(mergedTranslations ?? sheetTranslations);
+
 
 		win.__PICASO_DATA__ = {
 			translations: mergedTranslations ?? sheetTranslations ?? null,
