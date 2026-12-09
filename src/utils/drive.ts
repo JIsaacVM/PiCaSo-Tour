@@ -92,7 +92,6 @@ export function formatDrivePdfUrl(url?: string): string | null {
 	const parsed = parseHttpUrl(url);
 	if (!parsed) return null;
 
-	// Enlaces directos a un PDF fuera de Google: se respetan tal cual.
 	if (!GOOGLE_HOST.test(parsed.hostname)) {
 		return /\.pdf$/i.test(parsed.pathname) ? parsed.toString() : null;
 	}
@@ -102,7 +101,7 @@ export function formatDrivePdfUrl(url?: string): string | null {
 	const id = extractDriveFileId(parsed);
 	if (!DRIVE_FILE_ID.test(id)) return null;
 
-	return `https://drive.google.com/file/d/${id}/preview`;
+	return `https://drive.google.com/uc?export=download&id=${id}`;
 }
 
 /**

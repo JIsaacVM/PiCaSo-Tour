@@ -7,6 +7,11 @@ import {
 	parseGalleryUrls,
 } from '../utils/drive';
 
+export interface TourFicha {
+	label: LocalizedText;
+	href: string;
+}
+
 /**
  * Capa única que combina la pestaña "Tours" del Google Sheet con el respaldo
  * local. Así la home y las fichas de detalle leen exactamente los mismos datos:
@@ -22,8 +27,10 @@ export interface NormalizedTour {
 	precio: string;
 	imagen?: LocalImage;
 	waLink: string;
-	/** Enlace ya normalizado al itinerario (Drive o PDF directo). */
+	/** Enlace principal al itinerario (Drive o PDF directo). */
 	pdf_url: string | null;
+	/** Ficha técnica de la experiencia (máximo 1 por experiencia). */
+	fichas: TourFicha[];
 	/** Fotos extra de la galería, listas para renderizar en la ficha. */
 	galeria: string[];
 	/** Puntos destacados de la ficha, traducidos y listos para pintar. */
@@ -85,11 +92,6 @@ const localizedFromRow = (
 	};
 };
 
-/**
- * Listas de la pestaña `Tours`: `highlights_es` / `itinerary_es` (también se
- * aceptan `puntos_destacados`, `itinerario` y los sufijos `_en`, `_fr`, `_jp`).
- * Cada elemento se separa con `|` o con saltos de línea.
- */
 const parseListCell = (value: string): string[] =>
 	value
 		.split(/\r?\n|\|/)
@@ -104,7 +106,6 @@ const localizedListFromRow = (
 	const pickLang = (lang: string): string[] => {
 		const suffixes = lang === 'jp' ? ['jp', 'ja'] : [lang];
 		const names = bases.flatMap((base) => suffixes.map((suffix) => `${base}${suffix}`));
-		// La celda sin sufijo se interpreta como español.
 		if (lang === 'es') names.push(...bases);
 		return parseListCell(pick(row, names));
 	};
@@ -115,7 +116,6 @@ const localizedListFromRow = (
 	const jp = pickLang('jp');
 	const count = Math.max(es.length, en.length, fr.length, jp.length);
 
-	// Si la celda está vacía se conserva el contenido local actual.
 	if (count === 0) return fallback ?? [];
 
 	return Array.from({ length: count }, (_, index) => {
@@ -147,6 +147,59 @@ const formatPrice = (raw: unknown): string => {
 const isWhatsAppLink = (value: string) =>
 	/^https:\/\/(wa\.me|api\.whatsapp\.com)\//i.test(value);
 
+/**
+ * Toma únicamente el primer enlace válido de `pdf_url` como la ficha técnica
+ * de la experiencia. Si la celda en el Sheet está vacía, devuelve `[]`.
+ */
+const parseFichas = (
+	raw: string,
+	hasSheetRow: boolean,
+	fallbackUrl?: string,
+): TourFicha[] => {
+	const firstValue =
+		raw
+			.split(/\r?\n|,/)
+			.map((item) => item.trim())
+			.filter(Boolean)[0] ?? '';
+
+	if (!firstValue) {
+		if (hasSheetRow) return [];
+		const fallbackHref = formatDrivePdfUrl(fallbackUrl ?? '');
+		return fallbackHref
+			? [
+					{
+						href: fallbackHref,
+						label: {
+							es: 'Ficha técnica',
+							en: 'Technical sheet',
+							fr: 'Fiche technique',
+							jp: '技術資料',
+						},
+					},
+				]
+			: [];
+	}
+
+	if (/^(ninguna|none|no|sin\s*ficha|-)$/i.test(firstValue)) return [];
+
+	const pipeIdx = firstValue.indexOf('|');
+	const rawHref = pipeIdx !== -1 ? firstValue.slice(pipeIdx + 1).trim() : firstValue;
+	const href = formatDrivePdfUrl(rawHref);
+	if (!href) return [];
+
+	return [
+		{
+			href,
+			label: {
+				es: 'Ficha técnica',
+				en: 'Technical sheet',
+				fr: 'Fiche technique',
+				jp: '技術資料',
+			},
+		},
+	];
+};
+
 const buildTour = (
 	row: Record<string, any> | undefined,
 	experience: Experience | undefined,
@@ -154,8 +207,6 @@ const buildTour = (
 	const record = row ? toRecord(row) : {};
 	const id = Number(record['id'] ?? experience?.id ?? 0);
 
-	// La hoja manda: si la celda tiene contenido, reemplaza el texto local; si
-	// está vacía, se conserva el respaldo de `experiences.ts`.
 	const sheetTitulo = localizedFromRow(record, ['titulo', 'title', 'nombre', 'name']);
 	const sheetDescripcion = localizedFromRow(record, ['desc', 'descripcion', 'description']);
 	const titulo = hasLocalizedValue(sheetTitulo)
@@ -184,9 +235,6 @@ const buildTour = (
 		experience?.itinerario,
 	);
 
-	// Si el Sheet trae una imagen válida (Drive o URL externa) manda, para que el
-	// cliente pueda cambiarla sin tocar código. Las URLs de Facebook caducan y
-	// devuelven 403, así que en ese caso se conserva la imagen local.
 	const image = tourImages[String(id)];
 	const rawImage = pick(record, ['imagen', 'image', 'imageurl', 'image_url']);
 	const sheetImage = /fbcdn\.net/i.test(rawImage)
@@ -201,14 +249,10 @@ const buildTour = (
 		? rawWaLink
 		: whatsappLink(titulo.es || experience?.titulo.es || 'PiCaSo Tours');
 
-	// Columna del Sheet: `pdf_url` (también se aceptan `pdf` e `itinerario_pdf`).
-	const rawPdf =
-		pick(record, ['pdfurl', 'pdf', 'itinerariopdf', 'itinerariopdfurl']) ||
-		experience?.pdf_url ||
-		'';
-	const pdf_url = formatDrivePdfUrl(rawPdf);
+	const rawPdf = pick(record, ['pdfurl', 'pdf', 'itinerariopdf', 'itinerariopdfurl']);
+	const fichas = parseFichas(rawPdf, Boolean(row), experience?.pdf_url);
+	const pdf_url = fichas[0]?.href ?? null;
 
-	// Columna del Sheet: `galeria` con N enlaces separados por , ; o saltos de línea.
 	const rawGallery =
 		pick(record, ['galeria', 'gallery', 'fotos', 'photos']) ||
 		(experience?.galeria ?? []).join('\n');
@@ -225,6 +269,7 @@ const buildTour = (
 		imagen,
 		waLink,
 		pdf_url,
+		fichas,
 		galeria,
 		highlights,
 		itinerario,
@@ -232,10 +277,6 @@ const buildTour = (
 	};
 };
 
-/**
- * Devuelve las 6 experiencias oficiales en orden y, si el Sheet trae filas
- * nuevas, también las agrega al final. Nunca se pierde el respaldo local.
- */
 export function buildTours(rows: Record<string, any>[] = []): NormalizedTour[] {
 	const rowsById = new Map<string, Record<string, any>>();
 	for (const row of rows) {

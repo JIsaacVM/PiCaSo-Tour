@@ -1,118 +1,202 @@
 ---
-import { buildTours } from '../data/tours';
+import { buildTours } from "../data/tours";
 
 export interface Props {
-    tours?: Record<string, any>[];
+  tours?: Record<string, any>[];
 }
 
 // El Sheet llega plano (titulo_es, desc_en, duracion...) y se normaliza en una
 // sola capa compartida con las páginas de detalle, incluido el PDF ya validado.
 const tours = buildTours(Astro.props.tours ?? []).map((tour) => ({
-    ...tour,
-    pdfHref: tour.pdf_url,
+  ...tour,
+  pdfHref: tour.pdf_url,
 }));
 ---
-<section id="experiencias" class="py-24 px-6 border-y border-[#D4A373]/50" style="background-color: var(--card-bg);">
-    <div class="text-center max-w-2xl mx-auto mb-16 reveal-on-scroll">
-        <h2 class="text-4xl md:text-5xl font-bold mb-4 font-serif" style="color: var(--text-color);" data-i18n="exp-title">Experiencias Exclusivas</h2>
-        <p class="font-light" style="color: var(--subtext-color);" data-i18n="exp-subtitle">Conoce nuestros recorridos temáticos de descubrimiento económico, aventura y turismo regenerativo.</p>
-    </div>
 
-    <div data-tours-grid class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
-        {tours.map((tour, index) => (
-            <article data-tour-id={tour.id} data-tour-slug={tour.slug ?? ''} class="group relative flex flex-col rounded-3xl border border-[#D4A373] overflow-hidden shadow-xl hover:shadow-2xl hover:border-[#A94438] hover:-translate-y-2 transition-all duration-500 reveal-on-scroll" style={`background-color: var(--bg-color); --reveal-delay: ${(index % 3) * 100}ms;`}>
+<section
+  id="experiencias"
+  class="py-24 px-6 border-y border-[#D4A373]/50"
+  style="background-color: var(--card-bg);"
+>
+  <div class="text-center max-w-2xl mx-auto mb-16 reveal-on-scroll">
+    <h2
+      class="text-4xl md:text-5xl font-bold mb-4 font-serif"
+      style="color: var(--text-color);"
+      data-i18n="exp-title"
+    >
+      Experiencias Exclusivas
+    </h2>
+    <p
+      class="font-light"
+      style="color: var(--subtext-color);"
+      data-i18n="exp-subtitle"
+    >
+      Conoce nuestros recorridos temáticos de descubrimiento económico, aventura
+      y turismo regenerativo.
+    </p>
+  </div>
 
-                <!-- Imagen con costura de piel -->
-                <div data-tour-media class="relative h-64 overflow-hidden bg-[#EED9C4]">
-                    {tour.imagen ? (
-                        <img
-                            data-tour-image
-                            src={tour.imagen.src}
-                            alt={tour.titulo.es || 'PiCaSo Tours'}
-                            width={tour.imagen.width || 1200}
-                            height={tour.imagen.height || 800}
-                            loading="lazy"
-                            decoding="async"
-                            referrerpolicy="no-referrer"
-                            class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                        />
-                    ) : (
-                        <div data-tour-image-placeholder class="absolute inset-0 flex items-center justify-center text-[#5C4033] font-serif italic font-bold" data-i18n="tour-placeholder">Tour PiCaSo</div>
-                    )}
+  <div
+    data-tours-grid
+    class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto"
+  >
+    {tours.map((tour, index) => (
+      <article
+        data-tour-id={tour.id}
+        data-tour-slug={tour.slug ?? ""}
+        class="group relative flex flex-col rounded-3xl border border-[#D4A373] overflow-hidden shadow-xl hover:shadow-2xl hover:border-[#A94438] hover:-translate-y-2 transition-all duration-500 reveal-on-scroll"
+        style={`background-color: var(--bg-color); --reveal-delay: ${(index % 3) * 100}ms;`}
+      >
+        <!-- Imagen con costura de piel -->
+        <div data-tour-media class="relative h-64 overflow-hidden bg-[#EED9C4]">
+          {tour.imagen ? (
+            <img
+              data-tour-image
+              src={tour.imagen.src}
+              alt={tour.titulo.es || "PiCaSo Tours"}
+              width={tour.imagen.width || 1200}
+              height={tour.imagen.height || 800}
+              loading="lazy"
+              decoding="async"
+              referrerpolicy="no-referrer"
+              class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+            />
+          ) : (
+            <div
+              data-tour-image-placeholder
+              class="absolute inset-0 flex items-center justify-center text-[#5C4033] font-serif italic font-bold"
+              data-i18n="tour-placeholder"
+            >
+              Tour PiCaSo
+            </div>
+          )}
 
-                    <div class="absolute inset-0 bg-gradient-to-t from-[#241C15]/70 via-transparent to-[#241C15]/10"></div>
-                    <div class="absolute inset-3 rounded-2xl border-2 border-dashed border-white/50 group-hover:border-white/90 transition-colors duration-500 pointer-events-none"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-[#241C15]/70 via-transparent to-[#241C15]/10"></div>
+          <div class="absolute inset-3 rounded-2xl border-2 border-dashed border-white/50 group-hover:border-white/90 transition-colors duration-500 pointer-events-none"></div>
 
-                    <span data-tour-duration hidden={!tour.duracion} class="absolute top-6 left-6 inline-flex items-center gap-1.5 bg-[#F5EBE1] text-[#A94438] text-xs font-bold uppercase tracking-widest px-3.5 py-1.5 rounded-full border border-[#D4A373] shadow-md">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-                        <span data-tour-duration-text>{tour.duracion}</span>
-                    </span>
+          <span
+            data-tour-duration
+            hidden={!tour.duracion}
+            class="absolute top-6 left-6 inline-flex items-center gap-1.5 bg-[#F5EBE1] text-[#A94438] text-xs font-bold uppercase tracking-widest px-3.5 py-1.5 rounded-full border border-[#D4A373] shadow-md"
+          >
+            <svg
+              class="w-3.5 h-3.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              viewBox="0 0 24 24"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+            <span data-tour-duration-text>{tour.duracion}</span>
+          </span>
 
-                    <span data-tour-category hidden={!tour.categoria} class="absolute top-6 right-6 max-w-[55%] truncate bg-[#3D2C1E] text-[#F5EBE1] text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full border border-[#D4A373]/60 shadow-md"
-                        data-es={tour.categoria?.es}
-                        data-en={tour.categoria?.en}
-                        data-fr={tour.categoria?.fr}
-                        data-jp={tour.categoria?.jp}>
-                        {tour.categoria?.es}
-                    </span>
-                </div>
+          <span
+            data-tour-category
+            hidden={!tour.categoria}
+            class="absolute top-6 right-6 max-w-[55%] truncate bg-[#3D2C1E] text-[#F5EBE1] text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full border border-[#D4A373]/60 shadow-md"
+            data-es={tour.categoria?.es}
+            data-en={tour.categoria?.en}
+            data-fr={tour.categoria?.fr}
+            data-jp={tour.categoria?.jp}
+          >
+            {tour.categoria?.es}
+          </span>
+        </div>
 
-                <!-- Contenido -->
-                <div class="flex flex-col flex-grow p-6 md:p-7">
-                    <h3 class="text-2xl md:text-[1.7rem] font-bold leading-tight mb-3 font-serif tour-title" style="color: var(--text-color);">
-                        <a
-                            data-tour-title
-                            href={tour.slug ? `/experiencias/${tour.slug}` : tour.waLink}
-                            target={tour.slug ? undefined : '_blank'}
-                            rel={tour.slug ? undefined : 'noopener noreferrer'}
-                            class="hover:text-[#A94438] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438] transition-colors"
-                            data-es={tour.titulo.es}
-                            data-en={tour.titulo.en}
-                            data-fr={tour.titulo.fr}
-                            data-jp={tour.titulo.jp}>
-                            {tour.titulo.es}
-                        </a>
-                    </h3>
+        <!-- Contenido -->
+        <div class="flex flex-col flex-grow p-6 md:p-7">
+          <h3
+            class="text-2xl md:text-[1.7rem] font-bold leading-tight mb-3 font-serif tour-title"
+            style="color: var(--text-color);"
+          >
+            <a
+              data-tour-title
+              href={tour.slug ? `/experiencias/${tour.slug}` : tour.waLink}
+              target={tour.slug ? undefined : "_blank"}
+              rel={tour.slug ? undefined : "noopener noreferrer"}
+              class="hover:text-[#A94438] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438] transition-colors"
+              data-es={tour.titulo.es}
+              data-en={tour.titulo.en}
+              data-fr={tour.titulo.fr}
+              data-jp={tour.titulo.jp}
+            >
+              {tour.titulo.es}
+            </a>
+          </h3>
 
-                    <p data-tour-desc class="text-sm leading-relaxed font-light line-clamp-4 mb-6 tour-desc" style="color: var(--subtext-color);"
-                        data-es={tour.descripcion.es}
-                        data-en={tour.descripcion.en}
-                        data-fr={tour.descripcion.fr}
-                        data-jp={tour.descripcion.jp}>
-                        {tour.descripcion.es}
-                    </p>
+          <p
+            data-tour-desc
+            class="text-sm leading-relaxed font-light line-clamp-4 mb-6 tour-desc"
+            style="color: var(--subtext-color);"
+            data-es={tour.descripcion.es}
+            data-en={tour.descripcion.en}
+            data-fr={tour.descripcion.fr}
+            data-jp={tour.descripcion.jp}
+          >
+            {tour.descripcion.es}
+          </p>
 
-                    <div data-tour-links hidden={!tour.slug && !tour.pdfHref} class="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2">
-                        <a data-tour-detail href={tour.slug ? `/experiencias/${tour.slug}` : '#'} hidden={!tour.slug} class="self-start text-sm font-bold text-[#A94438] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]" data-i18n="exp-details">
-                            Ver experiencia
-                        </a>
-                        <a
-                            data-tour-pdf
-                            href={tour.pdfHref ?? '#'}
-                            hidden={!tour.pdfHref}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="tour-pdf-btn inline-flex items-center gap-1.5 self-start text-sm font-bold text-[#3D2C1E] hover:text-[#A94438] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]"
-                        >
-                            <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 15h6M9 18h4"/></svg>
-                            <span data-i18n="tour-download-pdf">Descargar itinerario (PDF)</span>
-                        </a>
-                    </div>
+          <div
+            data-tour-links
+            hidden={!tour.slug && !tour.pdfHref}
+            class="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2"
+          >
+            <a
+              data-tour-detail
+              href={tour.slug ? `/experiencias/${tour.slug}` : "#"}
+              hidden={!tour.slug}
+              class="self-start text-sm font-bold text-[#A94438] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]"
+              data-i18n="exp-details"
+            >
+              Ver experiencia
+            </a>
+          </div>
 
-                    <!-- Pie: precio + reservar -->
-                    <div class="mt-auto pt-5 border-t-2 border-dashed border-[#D4A373]/60 flex items-center justify-between gap-3">
-                        <div data-tour-price hidden={!tour.precio} class="min-w-0">
-                            <span class="block text-[10px] font-bold uppercase tracking-widest" style="color: var(--subtext-color);" data-i18n="tour-from">Desde</span>
-                            <span data-tour-price-value class="block font-serif text-2xl font-bold leading-none text-[#A94438]">{tour.precio}</span>
-                        </div>
+          <!-- Pie: precio + reservar -->
+          <div class="mt-auto pt-5 border-t-2 border-dashed border-[#D4A373]/60 flex items-center justify-between gap-3">
+            <div data-tour-price hidden={!tour.precio} class="min-w-0">
+              <span
+                class="block text-[10px] font-bold uppercase tracking-widest"
+                style="color: var(--subtext-color);"
+                data-i18n="tour-from"
+              >
+                Desde
+              </span>
+              <span
+                data-tour-price-value
+                class="block font-serif text-2xl font-bold leading-none text-[#A94438]"
+              >
+                {tour.precio}
+              </span>
+            </div>
 
-                        <a data-tour-book href={tour.waLink || "https://wa.me/524771668537"} target="_blank" rel="noopener noreferrer" class="ml-auto inline-flex items-center gap-2 bg-[#3D2C1E] hover:bg-[#A94438] text-white font-bold px-5 py-3 rounded-full border border-[#D4A373]/40 text-sm transition-all duration-300 shadow-md hover:scale-105 active:scale-95">
-                            <span data-i18n="btn-book">Reservar</span>
-                            <svg class="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                        </a>
-                    </div>
-                </div>
-            </article>
-        ))}
-    </div>
+            <a
+              data-tour-book
+              href={tour.waLink || "https://wa.me/524771668537"}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="ml-auto inline-flex items-center gap-2 bg-[#3D2C1E] hover:bg-[#A94438] text-white font-bold px-5 py-3 rounded-full border border-[#D4A373]/40 text-sm transition-all duration-300 shadow-md hover:scale-105 active:scale-95"
+            >
+              <span data-i18n="btn-book">Reservar</span>
+              <svg
+                class="w-4 h-4 group-hover:translate-x-0.5 transition-transform"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                viewBox="0 0 24 24"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
 </section>

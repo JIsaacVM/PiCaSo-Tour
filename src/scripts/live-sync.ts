@@ -1,4 +1,4 @@
-import type { NormalizedTour } from '../data/tours';
+import type { NormalizedTour, TourFicha } from '../data/tours';
 import { normalizeGallery, type GalleryItem } from '../utils/gallery';
 
 /**
@@ -87,7 +87,6 @@ function observeReveal(elements: Element[]): void {
 		win.__PICASO_OBSERVE_REVEAL__(elements);
 		return;
 	}
-	// Sin observador (por ejemplo, si el script se ejecutó antes), se muestran.
 	for (const el of elements) el.classList.add('is-visible');
 }
 
@@ -188,8 +187,6 @@ function renderTours(tours: NormalizedTour[]): void {
 	for (const tour of tours) {
 		let card = grid.querySelector<HTMLElement>(`[data-tour-id="${tour.id}"]`);
 		if (!card) {
-			// Se clona la primera tarjeta para conservar exactamente el mismo
-			// diseño y solo cambiarle el contenido de la fila nueva del Sheet.
 			const prototype = grid.querySelector<HTMLElement>('[data-tour-id]');
 			if (!prototype) continue;
 			card = prototype.cloneNode(true) as HTMLElement;
@@ -197,7 +194,6 @@ function renderTours(tours: NormalizedTour[]): void {
 			created.push(card);
 		}
 		updateTourCard(card, tour);
-		// Mantiene el orden de las filas del Sheet sin recargar imágenes.
 		grid.append(card);
 	}
 
@@ -268,7 +264,6 @@ function setHeroSource(image: HTMLImageElement, tour: NormalizedTour): void {
 	image.src = tour.imagen.src;
 	image.alt = tour.titulo.es || 'PiCaSo Tours';
 
-	// Las fotos locales conservan sus variantes; las de Drive se sirven tal cual.
 	if (tour.imagen.width > 0 && /\.webp$/i.test(tour.imagen.src)) {
 		const base = tour.imagen.src.replace(/\.webp$/i, '');
 		image.srcset = `${base}-640.webp 640w, ${tour.imagen.src} ${tour.imagen.width}w`;
@@ -336,6 +331,59 @@ function renderTourGallery(images: string[], tourTitle: string): void {
 	list.replaceChildren(fragment);
 }
 
+function renderTourFichas(fichas: TourFicha[]): void {
+	const section = document.querySelector<HTMLElement>('[data-detail-fichas-section]');
+	const grid = document.querySelector<HTMLElement>('[data-detail-fichas-grid]');
+	if (!section || !grid) return;
+
+	section.hidden = fichas.length === 0;
+	if (fichas.length === 0) return;
+
+	const singleFicha = fichas.length === 1;
+	grid.className = `grid gap-3 ${singleFicha ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'}`;
+
+	const fragment = document.createDocumentFragment();
+	const downloadSvg =
+		'<svg class="w-4 h-4 group-hover:translate-y-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>';
+
+	for (const ficha of fichas) {
+		const link = document.createElement('a');
+		link.href = ficha.href;
+		link.target = '_blank';
+		link.rel = 'noopener noreferrer';
+		link.style.backgroundColor = 'var(--bg-color)';
+		link.className =
+			'group flex flex-col gap-1 rounded-2xl border border-[#D4A373] px-5 py-4 hover:border-[#A94438] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]';
+
+		if (singleFicha) {
+			const action = document.createElement('span');
+			action.className =
+				'inline-flex items-center gap-2 text-sm font-bold text-[#A94438]';
+			action.setAttribute('data-i18n', 'exp-download');
+			action.innerHTML = `Descargar la ficha técnica ${downloadSvg}`;
+			link.append(action);
+		} else {
+			const title = document.createElement('span');
+			title.className = 'text-sm font-bold leading-snug';
+			title.style.color = 'var(--text-color)';
+			setLocalized(title, ficha.label);
+			title.textContent = ficha.label.es;
+
+			const action = document.createElement('span');
+			action.className =
+				'inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#A94438]';
+			action.setAttribute('data-i18n', 'exp-download');
+			action.innerHTML = `Descargar la ficha técnica ${downloadSvg}`;
+
+			link.append(title, action);
+		}
+
+		fragment.append(link);
+	}
+
+	grid.replaceChildren(fragment);
+}
+
 function updateTourDetail(tours: NormalizedTour[], slug: string): void {
 	if (!slug) return;
 	const tour = tours.find((item) => item.slug === slug);
@@ -377,6 +425,8 @@ function updateTourDetail(tours: NormalizedTour[], slug: string): void {
 		if (tour.pdf_url) pdf.href = tour.pdf_url;
 	}
 
+	renderTourFichas(tour.fichas);
+
 	document.querySelectorAll<HTMLAnchorElement>('[data-detail-wa], [data-detail-wa-mobile]').forEach((link) => {
 		link.href = tour.waLink;
 	});
@@ -399,6 +449,7 @@ function updateTourDetail(tours: NormalizedTour[], slug: string): void {
 
 	renderTourGallery(tour.galeria, tour.titulo.es);
 }
+
 function resolveBlogImageUrl(raw: string): string {
 	const driveMatch = raw.match(/\/d\/([a-zA-Z0-9_-]+)/) || raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
 	if (driveMatch?.[1]) {
@@ -448,7 +499,6 @@ async function syncWithSheet(): Promise<void> {
 		return;
 	}
 
-	// Sin caché: cada visita comprueba si el cliente editó la hoja.
 	endpoint.searchParams.set('t', String(Date.now()));
 
 	const controller = new AbortController();
@@ -498,8 +548,6 @@ async function syncWithSheet(): Promise<void> {
 		let tours: NormalizedTour[] | undefined;
 		const needsTours = Boolean(document.querySelector('[data-tours-grid]')) || Boolean(config.slug);
 		if (sheetTours.length > 0 && needsTours) {
-			// Se carga solo en la home y en las fichas: las páginas legales no
-			// descargan el catálogo completo de experiencias.
 			const { buildTours } = await import('../data/tours');
 			tours = buildTours(sheetTours);
 			renderTours(tours);
@@ -522,7 +570,6 @@ async function syncWithSheet(): Promise<void> {
 		);
 
 		updateBlogImages(mergedTranslations ?? sheetTranslations);
-
 
 		win.__PICASO_DATA__ = {
 			translations: mergedTranslations ?? sheetTranslations ?? null,
@@ -548,7 +595,6 @@ async function syncWithSheet(): Promise<void> {
 }
 
 function start(): void {
-	// Se espera a que la página esté lista para no competir con el LCP.
 	if ('requestIdleCallback' in window) {
 		(window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => void })
 			.requestIdleCallback(() => void syncWithSheet(), { timeout: 2500 });
