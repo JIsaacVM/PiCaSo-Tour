@@ -502,6 +502,51 @@ function updateDevCredit(sheetTranslations: Record<string, any> | undefined): vo
 	}
 }
 
+/**
+ * Extrae el ID de 11 caracteres de un enlace de YouTube
+ * (`watch?v=`, `youtu.be/`, `shorts/`, `embed/`) o de un ID directo.
+ */
+function extractYouTubeId(value: string): string {
+	const clean = value.trim();
+	if (/^[A-Za-z0-9_-]{11}$/.test(clean)) return clean;
+	const match = clean.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);
+	return match ? match[1] : '';
+}
+
+/**
+ * Videos del marquee: se leen de `video-url-1..8` (enlace completo) con
+ * respaldo en `video-id-1..8`. Si una clave falta o no trae un ID válido, el
+ * video conserva el ID con el que ya se renderizó.
+ */
+function updateVideos(sheetTranslations: Record<string, any> | undefined): void {
+	if (!sheetTranslations) return;
+
+	document.querySelectorAll<HTMLElement>('[data-video-slot]').forEach((card) => {
+		const slot = Number(card.dataset.videoSlot);
+		if (!slot) return;
+
+		const fromUrl = extractYouTubeId(
+			readLocalizedValue(sheetTranslations[`video-url-${slot}`]),
+		);
+		const fromId = extractYouTubeId(
+			readLocalizedValue(sheetTranslations[`video-id-${slot}`]),
+		);
+		const id = fromUrl || fromId;
+		if (!id || card.dataset.videoId === id) return;
+
+		card.setAttribute('data-video-id', id);
+
+		const link = card.querySelector<HTMLAnchorElement>('a[href*="youtube.com/watch"]');
+		if (link) link.href = `https://www.youtube.com/watch?v=${id}`;
+
+		const image = card.querySelector<HTMLImageElement>('img[data-video-id]');
+		if (image) {
+			image.setAttribute('data-video-id', id);
+			image.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+		}
+	});
+}
+
 const CERT_PILL_CLASS =
 	'cert-pill group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full border border-[#D4A373]/60 transition-colors hover:border-[#A94438] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]';
 
@@ -803,6 +848,7 @@ async function syncWithSheet(): Promise<void> {
 
 		updateBlogImages(mergedTranslations ?? sheetTranslations);
 		updateDevCredit(mergedTranslations ?? sheetTranslations);
+		updateVideos(mergedTranslations ?? sheetTranslations);
 
 		win.__PICASO_DATA__ = {
 			translations: mergedTranslations ?? sheetTranslations ?? null,

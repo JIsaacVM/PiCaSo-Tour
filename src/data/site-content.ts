@@ -553,6 +553,8 @@ export const homeI18nKeys: string[] = [
 	'gallery-subtitle',
 	...numberedKeys('video-title-', 8),
 	...numberedKeys('video-tag-', 8),
+	...numberedKeys('video-url-', 8),
+	...numberedKeys('video-id-', 8),
 	'test-title',
 	'test-subtitle',
 	'videos-cta-btn',

@@ -11,7 +11,7 @@ export interface VideoItem {
 /**
  * Los 8 videos reales de PiCaSo Tours. Se renderizan en el servidor aunque el
  * Google Sheet no responda (o responda tarde): el componente reemplaza cada ID
- * por `video-id-1..8` cuando el Sheet sí los entrega.
+ * por `video-url-1..8` (o `video-id-1..8`) cuando el Sheet sí los entrega.
  */
 const ids = [
 	't5g6vgx4N-k',
