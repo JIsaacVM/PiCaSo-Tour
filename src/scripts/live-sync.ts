@@ -1,5 +1,8 @@
 import type { NormalizedTour, TourFicha } from '../data/tours';
+import type { NormalizedCertification } from '../data/certifications';
+import type { NormalizedTestimonial } from '../data/testimonials';
 import { normalizeGallery, type GalleryItem } from '../utils/gallery';
+import { formatDriveImageUrl } from '../utils/drive';
 
 /**
  * Sincronización en vivo con el Google Sheet.
@@ -21,6 +24,8 @@ interface PicasoWindow extends Window {
 		translations: Record<string, any> | null;
 		tours: NormalizedTour[] | null;
 		gallery: GalleryItem[] | null;
+		certifications: NormalizedCertification[] | null;
+		testimonials: NormalizedTestimonial[] | null;
 		syncedAt: string;
 	};
 	__PICASO_APPLY_TRANSLATIONS__?: (
@@ -122,11 +127,11 @@ function updateTourCard(card: HTMLElement, tour: NormalizedTour): void {
 		if (text) text.textContent = tour.duracion;
 	}
 
-	const category = card.querySelector<HTMLElement>('[data-tour-category]');
-	if (category) {
-		category.hidden = !tour.categoria;
-		setLocalized(category, tour.categoria);
-		category.textContent = tour.categoria?.es ?? '';
+	const badge = card.querySelector<HTMLElement>('[data-tour-badge]');
+	if (badge) {
+		badge.hidden = !tour.etiqueta;
+		setLocalized(badge, tour.etiqueta);
+		badge.textContent = tour.etiqueta?.es ?? '';
 	}
 
 	const detail = card.querySelector<HTMLAnchorElement>('[data-tour-detail]');
@@ -404,10 +409,10 @@ function updateTourDetail(tours: NormalizedTour[], slug: string): void {
 		if (pending) pending.toggleAttribute('hidden', Boolean(tour.duracion));
 	}
 
-	const category = document.querySelector('[data-detail-category]');
-	if (category) {
-		setLocalized(category, tour.categoria);
-		category.textContent = tour.categoria?.es ?? '';
+	const badge = document.querySelector('[data-detail-badge]');
+	if (badge) {
+		setLocalized(badge, tour.etiqueta);
+		badge.textContent = tour.etiqueta?.es ?? '';
 	}
 
 	for (const selector of ['[data-detail-price]', '[data-detail-price-mobile]']) {
@@ -450,28 +455,225 @@ function updateTourDetail(tours: NormalizedTour[], slug: string): void {
 	renderTourGallery(tour.galeria, tour.titulo.es);
 }
 
-function resolveBlogImageUrl(raw: string): string {
-	const driveMatch = raw.match(/\/d\/([a-zA-Z0-9_-]+)/) || raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-	if (driveMatch?.[1]) {
-		return `https://lh3.googleusercontent.com/d/${driveMatch[1]}=w1200`;
-	}
-	return raw;
+/** Lee una celda `Textos` venga como texto plano o como objeto localizado. */
+function readLocalizedValue(value: unknown): string {
+	if (typeof value === 'string') return value.trim();
+	if (isRecord(value)) return String(value.es ?? '').trim();
+	return '';
 }
 
+/**
+ * Imágenes de los artículos del blog (`blog-img-1..6`).
+ * Se normaliza el enlace de Drive como en galería/tours y, si la celda está
+ * vacía o no es válida, se restaura la imagen local de `src/assets`.
+ */
 function updateBlogImages(sheetTranslations: Record<string, any> | undefined): void {
-	if (!sheetTranslations) return;
 	document.querySelectorAll<HTMLImageElement>('img[data-i18n-img]').forEach((img) => {
 		const key = img.dataset.i18nImg;
-		const entry = key ? sheetTranslations[key] : undefined;
-		const rawUrl = typeof entry === 'string' ? entry.trim() : entry?.es?.trim();
-		if (rawUrl && /^https?:\/\//i.test(rawUrl)) {
-			const finalUrl = resolveBlogImageUrl(rawUrl);
-			if (img.getAttribute('src') !== finalUrl) {
-				img.referrerPolicy = 'no-referrer';
-				img.src = finalUrl;
-			}
+		const fallback = img.dataset.imgFallback;
+		const rawUrl = key ? readLocalizedValue(sheetTranslations?.[key]) : '';
+		const nextUrl = formatDriveImageUrl(rawUrl) ?? fallback;
+		if (nextUrl && img.getAttribute('src') !== nextUrl) {
+			img.referrerPolicy = 'no-referrer';
+			img.src = nextUrl;
 		}
 	});
+}
+
+/**
+ * Crédito de desarrollo del pie (`footer-dev-text` / `footer-dev-url`).
+ * Es opcional: si la celda de `Textos` llega vacía, el enlace se oculta.
+ */
+function updateDevCredit(sheetTranslations: Record<string, any> | undefined): void {
+	const link = document.querySelector<HTMLAnchorElement>('#footer-dev-credit');
+	if (!link) return;
+
+	const credit = sheetTranslations?.['footer-dev-text'];
+	if (typeof credit === 'string' || isRecord(credit)) {
+		const values = typeof credit === 'string' ? [credit] : LANGS.map((lang) => credit[lang]);
+		const hasText = values.some((value) => String(value ?? '').trim() !== '');
+		link.hidden = !hasText;
+	}
+
+	const url = sheetTranslations?.['footer-dev-url'];
+	if (typeof url === 'string' || isRecord(url)) {
+		const href = typeof url === 'string' ? url.trim() : String(url.es ?? '').trim();
+		if (href) link.href = href;
+	}
+}
+
+const CERT_PILL_CLASS =
+	'cert-pill group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full border border-[#D4A373]/60 transition-colors hover:border-[#A94438] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]';
+
+const CERT_MEDAL_PATHS = [
+	'M12 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z',
+	'm8.5 13.5-1.7 6.2 5.2-2.6 5.2 2.6-1.7-6.2',
+];
+
+const CERT_LINK_PATHS = ['M14 3h7v7', 'M21 3 10 14', 'M21 14v7H3V3h7'];
+
+/** Icono SVG mínimo (medalla o enlace externo) para las pastillas. */
+function createCertIcon(paths: string[], className: string): SVGSVGElement {
+	const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+	svg.setAttribute('class', className);
+	svg.setAttribute('fill', 'none');
+	svg.setAttribute('stroke', 'currentColor');
+	svg.setAttribute('stroke-width', '2');
+	svg.setAttribute('stroke-linecap', 'round');
+	svg.setAttribute('stroke-linejoin', 'round');
+	svg.setAttribute('viewBox', '0 0 24 24');
+	svg.setAttribute('aria-hidden', 'true');
+	for (const d of paths) {
+		const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+		path.setAttribute('d', d);
+		svg.append(path);
+	}
+	return svg;
+}
+
+/** Vuelve a pintar la sección `Certificaciones` y la oculta si queda vacía. */
+function renderCertifications(items: NormalizedCertification[]): void {
+	const section = document.querySelector<HTMLElement>('[data-certifications-section]');
+	const grid = section?.querySelector<HTMLElement>('[data-certifications-grid]');
+	if (!section || !grid) return;
+
+	section.hidden = items.length === 0;
+	if (items.length === 0) {
+		grid.replaceChildren();
+		return;
+	}
+
+	const fragment = document.createDocumentFragment();
+
+	items.forEach((item) => {
+		const pill = document.createElement(item.pdfUrl ? 'a' : 'div');
+		pill.setAttribute('data-certification-id', item.id);
+		pill.className = CERT_PILL_CLASS;
+		pill.style.setProperty('background-color', 'var(--card-bg)');
+		if (item.pdfUrl) {
+			pill.setAttribute('href', item.pdfUrl);
+			pill.setAttribute('target', '_blank');
+			pill.setAttribute('rel', 'noopener noreferrer');
+		}
+
+		if (item.imagen) {
+			const image = document.createElement('img');
+			image.src = item.imagen.src;
+			image.alt = '';
+			image.loading = 'lazy';
+			image.decoding = 'async';
+			image.referrerPolicy = 'no-referrer';
+			image.className = 'w-5 h-5 md:w-6 md:h-6 object-contain shrink-0 rounded-sm';
+			pill.append(image);
+		} else {
+			pill.append(
+				createCertIcon(CERT_MEDAL_PATHS, 'w-5 h-5 md:w-6 md:h-6 shrink-0 text-[#A94438]'),
+			);
+		}
+
+		const title = document.createElement('span');
+		title.className = 'text-sm font-semibold transition-colors group-hover:text-[#A94438]';
+		title.style.color = 'var(--text-color)';
+		setLocalized(title, item.titulo);
+		title.textContent = item.titulo.es;
+		pill.append(title);
+
+		if (item.pdfUrl) {
+			pill.append(
+				createCertIcon(
+					CERT_LINK_PATHS,
+					'w-3.5 h-3.5 shrink-0 text-[#A94438] opacity-60',
+				),
+			);
+		}
+
+		fragment.append(pill);
+	});
+
+	grid.replaceChildren(fragment);
+}
+
+const STAR_PATH =
+	'M12 2.5 15 8l6 .9-4.4 4.3 1 6.1L12 16.5 6.4 19.3l1-6.1L3 8.9 9 8l3-5.5Z';
+
+/** Reescribe el grid de testimonios verificados con la pestaña `Testimonios`. */
+function renderTestimonials(items: NormalizedTestimonial[]): void {
+	const grid = document.querySelector<HTMLElement>('[data-testimonials-grid]');
+	if (!grid || items.length === 0) return;
+
+	const fragment = document.createDocumentFragment();
+
+	items.forEach((review, index) => {
+		const figure = document.createElement('figure');
+		figure.setAttribute('data-testimonial-id', review.id);
+		figure.className =
+			'h-full rounded-3xl border border-[#D4A373] shadow-md p-6 reveal-on-scroll';
+		figure.style.setProperty('background-color', 'var(--card-bg)');
+		figure.style.setProperty('--reveal-delay', `${(index % 3) * 100}ms`);
+
+		const stars = document.createElement('div');
+		stars.className = 'flex gap-0.5 mb-4';
+		stars.setAttribute('role', 'img');
+		stars.setAttribute('aria-label', `${review.calificacion} de 5 estrellas`);
+		for (let star = 1; star <= 5; star += 1) {
+			const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+			icon.setAttribute(
+				'class',
+				`w-4 h-4 ${star <= review.calificacion ? 'text-[#A94438]' : 'text-[#D4A373]/30'}`,
+			);
+			icon.setAttribute('fill', 'currentColor');
+			icon.setAttribute('viewBox', '0 0 24 24');
+			icon.setAttribute('aria-hidden', 'true');
+			const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+			path.setAttribute('d', STAR_PATH);
+			icon.append(path);
+			stars.append(icon);
+		}
+		figure.append(stars);
+
+		const quote = document.createElement('blockquote');
+		quote.className = 'text-sm leading-relaxed font-light';
+		quote.style.color = 'var(--subtext-color)';
+		setLocalized(quote, review.texto);
+		quote.textContent = review.texto.es;
+		figure.append(quote);
+
+		const caption = document.createElement('figcaption');
+		caption.className = 'mt-5 pt-4 border-t border-[#D4A373]/50 text-xs';
+
+		const name = document.createElement('span');
+		name.className = 'block font-bold font-serif text-base';
+		name.style.color = 'var(--text-color)';
+		name.setAttribute('data-review-field', 'nombre');
+		name.textContent = review.nombre;
+		if (review.nombre) name.setAttribute('data-es', review.nombre);
+		caption.append(name);
+
+		if (review.ciudad) {
+			const city = document.createElement('span');
+			city.className = 'block';
+			city.style.color = 'var(--subtext-color)';
+			city.setAttribute('data-review-field', 'ciudad');
+			city.setAttribute('data-es', review.ciudad);
+			city.textContent = review.ciudad;
+			caption.append(city);
+		}
+
+		if (review.tour) {
+			const tour = document.createElement('span');
+			tour.className = 'block mt-1 font-semibold text-[#A94438]';
+			tour.setAttribute('data-review-field', 'tour');
+			tour.setAttribute('data-es', review.tour);
+			tour.textContent = review.tour;
+			caption.append(tour);
+		}
+
+		figure.append(caption);
+		fragment.append(figure);
+	});
+
+	grid.replaceChildren(fragment);
+	observeReveal([...grid.querySelectorAll('figure')]);
 }
 
 function applyTranslations(sheetTranslations: Record<string, any> | undefined) {
@@ -484,6 +686,14 @@ function applyTranslations(sheetTranslations: Record<string, any> | undefined) {
 
 function isRecord(value: unknown): value is Record<string, any> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** Primera pestaña del JSON que llegue como arreglo. */
+function firstArray(data: Record<string, any>, names: string[]): Record<string, any>[] {
+	for (const name of names) {
+		if (Array.isArray(data[name])) return data[name];
+	}
+	return [];
 }
 
 async function syncWithSheet(): Promise<void> {
@@ -544,6 +754,12 @@ async function syncWithSheet(): Promise<void> {
 		const sheetTranslations = isRecord(data.translations) ? data.translations : undefined;
 		const sheetTours = Array.isArray(data.tours) ? data.tours : [];
 		const sheetGallery = Array.isArray(data.gallery) ? data.gallery : [];
+		const sheetCertifications = firstArray(data, [
+			'certifications',
+			'certificaciones',
+			'certificates',
+		]);
+		const sheetTestimonials = firstArray(data, ['testimonials', 'testimonios']);
 
 		let tours: NormalizedTour[] | undefined;
 		const needsTours = Boolean(document.querySelector('[data-tours-grid]')) || Boolean(config.slug);
@@ -563,6 +779,22 @@ async function syncWithSheet(): Promise<void> {
 			}
 		}
 
+		let certifications: NormalizedCertification[] | undefined;
+		if (sheetCertifications.length > 0) {
+			const { buildCertifications } = await import('../data/certifications');
+			const items = buildCertifications(sheetCertifications);
+			certifications = items;
+			renderCertifications(items);
+		}
+
+		let testimonials: NormalizedTestimonial[] | undefined;
+		if (sheetTestimonials.length > 0) {
+			const { buildTestimonials } = await import('../data/testimonials');
+			const items = buildTestimonials(sheetTestimonials);
+			testimonials = items;
+			renderTestimonials(items);
+		}
+
 		const mergedTranslations = applyTranslations(
 			sheetTranslations && Object.keys(sheetTranslations).length > 0
 				? sheetTranslations
@@ -570,17 +802,22 @@ async function syncWithSheet(): Promise<void> {
 		);
 
 		updateBlogImages(mergedTranslations ?? sheetTranslations);
+		updateDevCredit(mergedTranslations ?? sheetTranslations);
 
 		win.__PICASO_DATA__ = {
 			translations: mergedTranslations ?? sheetTranslations ?? null,
 			tours: tours ?? null,
 			gallery: gallery ?? null,
+			certifications: certifications ?? null,
+			testimonials: testimonials ?? null,
 			syncedAt: new Date().toISOString(),
 		};
 
 		console.info('[PiCaSo] Contenido sincronizado con Google Sheets.', {
 			tours: tours?.length ?? 0,
 			gallery: gallery?.length ?? 0,
+			certifications: certifications?.length ?? 0,
+			testimonials: testimonials?.length ?? 0,
 			translations: sheetTranslations ? Object.keys(sheetTranslations).length : 0,
 		});
 	} catch (error) {

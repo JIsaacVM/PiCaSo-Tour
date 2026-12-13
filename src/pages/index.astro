@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
 import TrustSignals from '../components/TrustSignals.astro';
+import Certifications from '../components/Certifications.astro';
 import About from '../components/About.astro';
 import Commitments from '../components/Commitments.astro';
 import Tours from '../components/Tours.astro';
@@ -10,6 +11,8 @@ import TourGallery from '../components/TourGallery.astro';
 import { getSheetDataSafe } from '../data/sheet';
 import { homeI18nKeys, mergeTranslations } from '../data/site-content';
 import { galleryImages } from '../data/local-images';
+import { buildCertifications } from '../data/certifications';
+import { buildTestimonials } from '../data/testimonials';
 
 // Vercel guarda la página 60 s en caché: los cambios del Sheet se ven en ~1 minuto
 // sin que cada visita tenga que esperar a Google.
@@ -24,6 +27,11 @@ const gallery =
 	apiData.gallery.length > 0
 		? apiData.gallery
 		: Object.keys(galleryImages).map((id) => ({ id, image_url: '' }));
+
+// Pestañas nuevas: si todavía no existen, Certificaciones se oculta y
+// Testimonios conserva sus tres reseñas locales.
+const certifications = buildCertifications(apiData.certifications);
+const testimonials = buildTestimonials(apiData.testimonials);
 ---
 
 <Layout
@@ -36,9 +44,10 @@ const gallery =
 >
 	<Hero />
 	<TrustSignals />
+	<Certifications certifications={certifications} translations={translations} />
 	<About translations={translations} />
 	<Commitments />
 	<Tours tours={tours} />
 	<TourGallery gallery={gallery} />
-	<TestimonialsAndBlog translations={translations} />
+	<TestimonialsAndBlog translations={translations} testimonials={testimonials} />
 </Layout>

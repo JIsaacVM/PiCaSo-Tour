@@ -1,0 +1,83 @@
+---
+import type { NormalizedCertification } from '../data/certifications';
+
+export interface Props {
+	item: NormalizedCertification;
+}
+
+const { item } = Astro.props;
+
+// Guarda los cuatro idiomas en atributos para que el selector de idioma los
+// pueda intercambiar sin recargar la página.
+const localized = (text: { es?: string; en?: string; fr?: string; jp?: string }) => ({
+	'data-es': text.es ?? '',
+	'data-en': text.en ?? '',
+	'data-fr': text.fr ?? '',
+	'data-jp': text.jp ?? '',
+});
+
+const pillClass =
+	'cert-pill group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full border border-[#D4A373]/60 transition-colors hover:border-[#A94438] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]';
+const pillStyle = 'background-color: var(--card-bg);';
+
+// Con PDF la pastilla es un enlace; sin PDF es un contenedor sin acción.
+const Tag = item.pdfUrl ? 'a' : 'div';
+const linkAttrs = item.pdfUrl
+	? { href: item.pdfUrl, target: '_blank', rel: 'noopener noreferrer' }
+	: {};
+---
+
+<Tag
+	{...linkAttrs}
+	data-certification-id={item.id}
+	class={pillClass}
+	style={pillStyle}
+>
+	{item.imagen ? (
+		<img
+			src={item.imagen.src}
+			alt=""
+			loading="lazy"
+			decoding="async"
+			referrerpolicy="no-referrer"
+			class="w-5 h-5 md:w-6 md:h-6 object-contain shrink-0 rounded-sm"
+		/>
+	) : (
+		<svg
+			class="w-5 h-5 md:w-6 md:h-6 shrink-0 text-[#A94438]"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			viewBox="0 0 24 24"
+			aria-hidden="true"
+		>
+			<circle cx="12" cy="9" r="5" />
+			<path d="m8.5 13.5-1.7 6.2 5.2-2.6 5.2 2.6-1.7-6.2" />
+		</svg>
+	)}
+	<span
+		class="text-sm font-semibold transition-colors group-hover:text-[#A94438]"
+		style="color: var(--text-color);"
+		{...localized(item.titulo)}
+	>
+		{item.titulo.es}
+	</span>
+	{item.pdfUrl && (
+		<svg
+			class="w-3.5 h-3.5 shrink-0 text-[#A94438] opacity-60"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			viewBox="0 0 24 24"
+			aria-hidden="true"
+		>
+			<path d="M14 3h7v7" />
+			<path d="M21 3 10 14" />
+			<path d="M21 14v7H3V3h7" />
+		</svg>
+	)}
+</Tag>

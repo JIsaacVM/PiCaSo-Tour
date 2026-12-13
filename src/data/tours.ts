@@ -3,9 +3,15 @@ import { tourImages, type LocalImage } from './local-images';
 import type { LocalizedText } from './site-content';
 import {
 	formatDriveImageUrl,
-	formatDrivePdfUrl,
+	getDrivePdfDownloadUrl,
 	parseGalleryUrls,
 } from '../utils/drive';
+import {
+	hasLocalizedValue,
+	localizedFromRow,
+	pick,
+	toRecord,
+} from './sheet-fields';
 
 export interface TourFicha {
 	label: LocalizedText;
@@ -23,6 +29,8 @@ export interface NormalizedTour {
 	titulo: LocalizedText;
 	descripcion: LocalizedText;
 	categoria?: LocalizedText;
+	/** Etiqueta corta del badge de la tarjeta (`etiqueta_es`...). */
+	etiqueta?: LocalizedText;
 	duracion: string;
 	precio: string;
 	imagen?: LocalImage;
@@ -39,58 +47,6 @@ export interface NormalizedTour {
 	itinerario: LocalizedText[];
 	experience?: Experience;
 }
-
-const norm = (s: string) =>
-	String(s)
-		.normalize('NFD')
-		.replace(/[\u0300-\u036f]/g, '')
-		.toLowerCase()
-		.replace(/[^a-z0-9]/g, '');
-
-const toRecord = (row: Record<string, any>) => {
-	const record: Record<string, any> = {};
-	for (const [key, value] of Object.entries(row)) record[norm(key)] = value;
-	return record;
-};
-
-const pick = (record: Record<string, any>, names: string[]): string => {
-	for (const name of names) {
-		const value = record[name];
-		if (value !== undefined && value !== null && String(value).trim() !== '') {
-			return String(value).trim();
-		}
-	}
-	return '';
-};
-
-const localizedFromRow = (
-	row: Record<string, any>,
-	bases: string[],
-	fallback?: LocalizedText,
-): LocalizedText => {
-	const es = pick(row, [...bases.map((base) => `${base}es`), ...bases]);
-	return {
-		es: es || fallback?.es || '',
-		en:
-			pick(row, [...bases.map((base) => `${base}en`), ...bases]) ||
-			fallback?.en ||
-			es ||
-			fallback?.es ||
-			'',
-		fr:
-			pick(row, [...bases.map((base) => `${base}fr`), ...bases]) ||
-			fallback?.fr ||
-			es ||
-			fallback?.es ||
-			'',
-		jp:
-			pick(row, [...bases.flatMap((base) => [`${base}jp`, `${base}ja`]), ...bases]) ||
-			fallback?.jp ||
-			es ||
-			fallback?.es ||
-			'',
-	};
-};
 
 const parseListCell = (value: string): string[] =>
 	value
@@ -129,9 +85,6 @@ const localizedListFromRow = (
 	});
 };
 
-const hasLocalizedValue = (text: LocalizedText | undefined): boolean =>
-	Boolean(text && (text.es || text.en || text.fr || text.jp));
-
 const formatPrice = (raw: unknown): string => {
 	if (typeof raw === 'number' && Number.isFinite(raw)) {
 		return `$${raw.toLocaleString('es-MX')} MXN`;
@@ -164,7 +117,7 @@ const parseFichas = (
 
 	if (!firstValue) {
 		if (hasSheetRow) return [];
-		const fallbackHref = formatDrivePdfUrl(fallbackUrl ?? '');
+		const fallbackHref = getDrivePdfDownloadUrl(fallbackUrl ?? '');
 		return fallbackHref
 			? [
 					{
@@ -184,7 +137,7 @@ const parseFichas = (
 
 	const pipeIdx = firstValue.indexOf('|');
 	const rawHref = pipeIdx !== -1 ? firstValue.slice(pipeIdx + 1).trim() : firstValue;
-	const href = formatDrivePdfUrl(rawHref);
+	const href = getDrivePdfDownloadUrl(rawHref);
 	if (!href) return [];
 
 	return [
@@ -220,6 +173,11 @@ const buildTour = (
 	const categoria = hasLocalizedValue(sheetCategoria)
 		? sheetCategoria
 		: experience?.categoria;
+
+	// Badge de la tarjeta: `etiqueta_*` manda; si la celda está vacía se usa la
+	// categoría (el texto fijo que ya se mostraba antes).
+	const sheetEtiqueta = localizedFromRow(record, ['etiqueta', 'label', 'badge']);
+	const etiqueta = hasLocalizedValue(sheetEtiqueta) ? sheetEtiqueta : categoria;
 
 	const duracion = pick(record, ['duracion', 'duration']) || experience?.duracion || '';
 	const precio = formatPrice(record['precio'] ?? record['price']) || experience?.precio || '';
@@ -264,6 +222,7 @@ const buildTour = (
 		titulo,
 		descripcion,
 		categoria,
+		etiqueta,
 		duracion,
 		precio,
 		imagen,

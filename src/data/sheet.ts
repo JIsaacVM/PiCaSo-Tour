@@ -4,6 +4,8 @@ export interface SheetData {
 	tours: Record<string, any>[];
 	translations: Record<string, any>;
 	gallery: Record<string, any>[];
+	certifications: Record<string, any>[];
+	testimonials: Record<string, any>[];
 }
 
 /** Si el Sheet tarda más de esto, el sitio sigue con los datos locales. */
@@ -18,7 +20,25 @@ const ERROR_TTL_MS = 20_000;
 let cache: { data: SheetData; expires: number } | null = null;
 let inFlight: Promise<SheetData> | null = null;
 
-const emptyData = (): SheetData => ({ tours: [], translations: {}, gallery: [] });
+const emptyData = (): SheetData => ({
+	tours: [],
+	translations: {},
+	gallery: [],
+	certifications: [],
+	testimonials: [],
+});
+
+/** Toma la primera pestaña que llegue como arreglo, sin importar su nombre. */
+const firstArray = (
+	json: Record<string, any>,
+	names: string[],
+): Record<string, any>[] => {
+	for (const name of names) {
+		const value = json[name];
+		if (Array.isArray(value)) return value;
+	}
+	return [];
+};
 
 /** Único punto de lectura del Google Sheet para todas las páginas del sitio. */
 export async function getSheetData(): Promise<SheetData> {
@@ -52,6 +72,12 @@ export async function getSheetData(): Promise<SheetData> {
 			tours: json.tours ?? [],
 			translations: json.translations ?? {},
 			gallery: json.gallery ?? [],
+			certifications: firstArray(json, [
+				'certifications',
+				'certificaciones',
+				'certificates',
+			]),
+			testimonials: firstArray(json, ['testimonials', 'testimonios']),
 		};
 	} finally {
 		clearTimeout(timeoutId);

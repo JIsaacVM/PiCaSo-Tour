@@ -95,15 +95,15 @@ const tours = buildTours(Astro.props.tours ?? []).map((tour) => ({
           </span>
 
           <span
-            data-tour-category
-            hidden={!tour.categoria}
+            data-tour-badge
+            hidden={!tour.etiqueta}
             class="absolute top-6 right-6 max-w-[55%] truncate bg-[#3D2C1E] text-[#F5EBE1] text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full border border-[#D4A373]/60 shadow-md"
-            data-es={tour.categoria?.es}
-            data-en={tour.categoria?.en}
-            data-fr={tour.categoria?.fr}
-            data-jp={tour.categoria?.jp}
+            data-es={tour.etiqueta?.es}
+            data-en={tour.etiqueta?.en}
+            data-fr={tour.etiqueta?.fr}
+            data-jp={tour.etiqueta?.jp}
           >
-            {tour.categoria?.es}
+            {tour.etiqueta?.es}
           </span>
         </div>
 

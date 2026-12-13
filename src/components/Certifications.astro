@@ -1,0 +1,52 @@
+---
+import CertificationCard from './CertificationCard.astro';
+import type { NormalizedCertification } from '../data/certifications';
+
+export interface Props {
+	certifications?: NormalizedCertification[];
+	translations?: Record<string, any>;
+}
+
+const { certifications = [], translations = {} } = Astro.props;
+const items = certifications;
+
+// El texto inicial viene de la pestaña `Textos`; si aún no existe, se usa el
+// respaldo local. El atributo `data-i18n` permite refrescarlo al cambiar idioma.
+const text = (key: string, fallback: string) => translations[key]?.es || fallback;
+---
+
+<!-- Certificaciones: se oculta por completo si la pestaña del Sheet viene vacía. -->
+<section
+	id="certificaciones"
+	data-certifications-section
+	hidden={items.length === 0}
+	class="py-10 md:py-12 px-6 border-t border-[#D4A373]/40"
+	aria-labelledby="certificaciones-title"
+>
+	<div class="max-w-4xl mx-auto text-center">
+		<h2
+			id="certificaciones-title"
+			class="font-serif text-lg md:text-xl font-bold tracking-wide"
+			style="color: var(--text-color);"
+			data-i18n="cert-title"
+		>
+			{text('cert-title', 'Certificaciones')}
+		</h2>
+		<p
+			class="mt-1 text-xs md:text-sm font-light"
+			style="color: var(--subtext-color);"
+			data-i18n="cert-subtitle"
+		>
+			{text('cert-subtitle', 'Avales y reconocimientos que respaldan nuestro trabajo.')}
+		</p>
+
+		<div
+			data-certifications-grid
+			class="mt-5 flex flex-wrap items-center justify-center gap-4 md:gap-6"
+		>
+			{items.map((item) => (
+				<CertificationCard item={item} />
+			))}
+		</div>
+	</div>
+</section>

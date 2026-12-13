@@ -255,6 +255,21 @@ export const siteTranslations: Record<string, LocalizedText> = {
 		'Découvrez nos expériences',
 		'体験を見る',
 	),
+	'compromiso-cta-blog': txt(
+		'Conoce nuestro blog',
+		'Explore our blog',
+		'Découvrez notre blog',
+		'ブログを見る',
+	),
+
+	// Sección Certificaciones (pestaña `Textos` del Sheet).
+	'cert-title': txt('Certificaciones', 'Certifications', 'Certifications', '認証'),
+	'cert-subtitle': txt(
+		'Avales y reconocimientos que respaldan nuestro trabajo.',
+		'Accreditations and awards that support our work.',
+		'Accréditations et distinctions qui soutiennent notre travail.',
+		'私たちの活動を支える認証と受賞歴。',
+	),
 
 	// Valores (ocho píldoras de la sección "Nosotros").
 	'valor-1': txt('Pasión', 'Passion', 'Passion', '情熱'),
@@ -447,6 +462,19 @@ export const siteTranslations: Record<string, LocalizedText> = {
 	'footer-legal-label': txt('Enlaces legales', 'Legal links', 'Liens légaux', '法的リンク'),
 	'footer-privacy': txt('Aviso de Privacidad', 'Privacy Notice', 'Avis de confidentialité', 'プライバシー通知'),
 	'footer-terms': txt('Términos de Reserva', 'Booking Terms', 'Conditions de réservation', '予約規約'),
+	// Crédito de desarrollo (opcional): se administra desde `Textos`.
+	'footer-dev-text': txt(
+		'Desarrollado por zac-dev',
+		'Developed by zac-dev',
+		'Développé par zac-dev',
+		'zac-dev による開発',
+	),
+	'footer-dev-url': txt(
+		'https://github.com/JIsaacVM',
+		'https://github.com/JIsaacVM',
+		'https://github.com/JIsaacVM',
+		'https://github.com/JIsaacVM',
+	),
 
 	'legal-privacy-title': txt('Aviso de Privacidad', 'Privacy Notice', 'Avis de confidentialité', 'プライバシー通知'),
 	'legal-privacy-lead': txt('PiCaSo Tours respeta tu privacidad y protege la información que nos compartes al reservar una experiencia o contactarnos.', 'PiCaSo Tours respects your privacy and protects the information you share when booking an experience or contacting us.', 'PiCaSo Tours respecte votre vie privée et protège les informations que vous partagez lors d’une réservation ou d’un contact.', 'PiCaSo Toursはプライバシーを尊重し、体験の予約やお問い合わせ時に共有される情報を保護します。'),
@@ -476,6 +504,8 @@ export const commonI18nKeys: string[] = [
 	'footer-legal-label',
 	'footer-privacy',
 	'footer-terms',
+	'footer-dev-text',
+	'footer-dev-url',
 	'values-list',
 ];
 
@@ -486,6 +516,7 @@ export const commitmentsI18nKeys: string[] = [
 	'compromiso-subtitle',
 	'compromiso-cta-text',
 	'compromiso-cta-btn',
+	'compromiso-cta-blog',
 	...Array.from({ length: 5 }, (_, index) => [
 		`compromiso-${index + 1}-title`,
 		`compromiso-${index + 1}-desc`,
@@ -516,6 +547,8 @@ export const homeI18nKeys: string[] = [
 	'tour-download-pdf',
 	'tour-from',
 	'btn-book',
+	'cert-title',
+	'cert-subtitle',
 	'gallery-title',
 	'gallery-subtitle',
 	...numberedKeys('video-title-', 8),
@@ -531,6 +564,7 @@ export const homeI18nKeys: string[] = [
 	...numberedKeys('blog-h-'),
 	...numberedKeys('blog-p-'),
 	...numberedKeys('blog-full-'),
+	...numberedKeys('blog-img-'),
 	...commitmentsI18nKeys,
 	'tour-placeholder',
 	'trust-stat',

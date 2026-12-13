@@ -15,6 +15,8 @@ interface LiveData {
 	tours: Record<string, any>[];
 	translations: Record<string, any>;
 	gallery: Record<string, any>[];
+	certifications: Record<string, any>[];
+	testimonials: Record<string, any>[];
 }
 
 type SheetResult =
@@ -36,6 +38,17 @@ const json = (body: unknown, status: number) =>
 			Pragma: 'no-cache',
 		},
 	});
+
+/** Toma la primera pestaña que llegue como arreglo, sin importar su nombre. */
+const firstArray = (
+	data: Record<string, any>,
+	names: string[],
+): Record<string, any>[] => {
+	for (const name of names) {
+		if (Array.isArray(data[name])) return data[name];
+	}
+	return [];
+};
 
 async function readSheet(): Promise<SheetResult> {
 	const controller = new AbortController();
@@ -90,6 +103,12 @@ async function readSheet(): Promise<SheetResult> {
 						? data.translations
 						: {},
 				gallery: Array.isArray(data.gallery) ? data.gallery : [],
+				certifications: firstArray(data, [
+					'certifications',
+					'certificaciones',
+					'certificates',
+				]),
+				testimonials: firstArray(data, ['testimonials', 'testimonios']),
 			},
 		};
 	} catch (error) {

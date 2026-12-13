@@ -2,23 +2,36 @@
 import { logoImage } from '../data/local-images';
 import { videos } from '../data/videos';
 import { blogArticles } from '../data/blog';
+import type { NormalizedTestimonial } from '../data/testimonials';
+import { formatDriveImageUrl } from '../utils/drive';
 import VerifiedReviews from './VerifiedReviews.astro';
 
 interface Props {
 	translations: Record<string, any>;
+	testimonials?: NormalizedTestimonial[];
 }
 
-const { translations } = Astro.props;
+const { translations, testimonials = [] } = Astro.props;
 const text = (key: string, lang = 'es'): string => translations[key]?.[lang] ?? '';
 
 /** Lee un valor del Sheet aunque venga como texto plano o como objeto localized. */
 const sheetValue = (key: string): string => {
 	const value = translations[key];
-	if (typeof value === 'string') return value;
+	if (typeof value === 'string') return value.trim();
 	if (value && typeof value === 'object') {
-		return value.es ?? value.en ?? value.fr ?? value.jp ?? '';
+		return String(value.es ?? value.en ?? value.fr ?? value.jp ?? '').trim();
 	}
 	return '';
+};
+
+/**
+ * La imagen de cada artículo puede venir de la pestaña `Textos`
+ * (`blog-img-1..6`, columna `es`). Si la celda está vacía o no es una URL
+ * válida se conserva la imagen local de respaldo.
+ */
+const blogImage = (article: (typeof blogArticles)[number], index: number) => {
+	const fromSheet = formatDriveImageUrl(sheetValue(`blog-img-${index + 1}`));
+	return fromSheet ? { ...article.image, src: fromSheet } : article.image;
 };
 
 const isYouTubeId = (value: string): boolean => /^[A-Za-z0-9_-]{11}$/.test(value);
@@ -82,11 +95,13 @@ const fadeMask =
 			<div class="w-full z-10 flex flex-col gap-5">
 				<div class={`marquee-viewport w-full overflow-hidden ${fadeMask}`}>
 					<div class="marquee-track marquee-ltr hover:[animation-play-state:paused] flex w-max py-3" data-video-row="top">
-						{[0, 1, 2, 3].map((copy) => (
-							<div class="flex gap-5 pr-5" aria-hidden={copy > 0 ? 'true' : undefined} inert={copy > 0 ? true : undefined}>
+						{[0, 1, 2, 3].map((copy) => {
+							const clone = copy > 0;
+							return (
+							<div class="flex gap-5 pr-5" aria-hidden={clone ? 'true' : undefined}>
 								{topVideos.map((video) => (
 									<article class="w-72 sm:w-80 p-4 rounded-3xl border border-[#E5DEC9] bg-white/90 shadow-lg flex-shrink-0" data-video-id={video.id}>
-										<a href={video.href} target="_blank" rel="noopener noreferrer" class="block aspect-video rounded-2xl overflow-hidden mb-3 shadow-md relative group cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]" aria-label={`${text(video.titleKey)}: ver en YouTube`}>
+										<a href={video.href} target="_blank" rel="noopener noreferrer" tabindex={clone ? '-1' : undefined} class="block aspect-video rounded-2xl overflow-hidden mb-3 shadow-md relative group cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]" aria-label={`${text(video.titleKey)}: ver en YouTube`}>
 											<img
 												src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
 												alt={`Miniatura del video ${text(video.titleKey)}`}
@@ -109,17 +124,20 @@ const fadeMask =
 									</article>
 								))}
 							</div>
-						))}
+							);
+						})}
 					</div>
 				</div>
 
 				<div class={`marquee-viewport w-full overflow-hidden ${fadeMask}`}>
 					<div class="marquee-track marquee-rtl hover:[animation-play-state:paused] flex w-max py-3" data-video-row="bottom">
-						{[0, 1, 2, 3].map((copy) => (
-							<div class="flex gap-5 pr-5" aria-hidden={copy > 0 ? 'true' : undefined} inert={copy > 0 ? true : undefined}>
+						{[0, 1, 2, 3].map((copy) => {
+							const clone = copy > 0;
+							return (
+							<div class="flex gap-5 pr-5" aria-hidden={clone ? 'true' : undefined}>
 								{bottomVideos.slice().reverse().map((video) => (
 									<article class="w-72 sm:w-80 p-4 rounded-3xl border border-[#E5DEC9] bg-white/90 shadow-lg flex-shrink-0" data-video-id={video.id}>
-										<a href={video.href} target="_blank" rel="noopener noreferrer" class="block aspect-video rounded-2xl overflow-hidden mb-3 shadow-md relative group cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]" aria-label={`${text(video.titleKey)}: ver en YouTube`}>
+										<a href={video.href} target="_blank" rel="noopener noreferrer" tabindex={clone ? '-1' : undefined} class="block aspect-video rounded-2xl overflow-hidden mb-3 shadow-md relative group cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]" aria-label={`${text(video.titleKey)}: ver en YouTube`}>
 											<img
 												src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
 												alt={`Miniatura del video ${text(video.titleKey)}`}
@@ -142,14 +160,15 @@ const fadeMask =
 									</article>
 								))}
 							</div>
-						))}
+							);
+						})}
 					</div>
 				</div>
 			</div>
 		</div>
 		</div>
 
-		<VerifiedReviews />
+		<VerifiedReviews testimonials={testimonials} />
 	</section>
 
 	<!-- Blog / Cultura Zapatera -->
@@ -161,20 +180,23 @@ const fadeMask =
 			</div>
 
 			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-start">
-				{blogArticles.map((article, index) => (
+				{blogArticles.map((article, index) => {
+					const image = blogImage(article, index);
+					return (
 					<article class="blog-card relative flex flex-col bg-[#3D2C1E] p-6 rounded-3xl border border-[#5C4033] hover:border-[#D4A373] hover:shadow-2xl transition-all duration-300 reveal-on-scroll" style={`--reveal-delay: ${(index % 3) * 100}ms;`}>
 						<span class="absolute top-4 right-6 font-serif text-5xl font-bold text-[#D4A373]/60 select-none" aria-hidden="true">0{article.n}</span>
 
 						<img
-  src={article.image.src}
-  alt={article.alt}
-  width={article.image.width}
-  height={article.image.height}
-  data-i18n-img={`blog-img-${index + 1}`}
-  loading="lazy"
-  decoding="async"
-  class="w-full h-40 object-cover rounded-2xl mb-5 shadow-md"
-/>
+							src={image.src}
+							alt={article.alt}
+							width={image.width}
+							height={image.height}
+							data-i18n-img={`blog-img-${index + 1}`}
+							data-img-fallback={article.image.src}
+							loading="lazy"
+							decoding="async"
+							class="w-full h-40 object-cover rounded-2xl mb-5 shadow-md"
+						/>
 
 						<div class="text-xs font-bold text-[#E8B98F] mb-2 uppercase tracking-wide blog-tag" data-i18n={article.tagKey}>{text(article.tagKey)}</div>
 						<h3 class="text-xl font-bold mb-3 font-serif leading-snug blog-title" data-i18n={article.titleKey}>{text(article.titleKey)}</h3>
@@ -188,7 +210,8 @@ const fadeMask =
 							class="blog-open-btn mt-auto self-start text-[#D4A373] font-bold text-sm hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A373] cursor-pointer pt-2"
 							data-i18n="blog-read-more">Ver más</button>
 					</article>
-				))}
+					);
+				})}
 			</div>
 		</div>
 	</section>
