@@ -4,6 +4,7 @@ import Navbar from "../components/Navbar.astro";
 import SocialBar from "../components/SocialBar.astro";
 import LiveSheetSync from "../components/LiveSheetSync.astro";
 import { siteTranslations } from "../data/site-content";
+import { formatDrivePdfUrl } from "../utils/drive";
 
 interface Props {
   title?: string;
@@ -56,6 +57,19 @@ const devCreditText = String(devCreditEntry?.es ?? '').trim();
 const devUrlEntry = translations['footer-dev-url'] ?? siteTranslations['footer-dev-url'];
 const devCreditUrl =
 	String(devUrlEntry?.es ?? '').trim() || 'https://github.com/JIsaacVM';
+
+// Enlaces legales: si `Textos` trae un enlace de Drive/PDF se usa su vista
+// previa (`/preview`); si la celda está vacía, el pie enlaza a la página local,
+// que a su vez muestra el contenido del Sheet o el texto de respaldo.
+const legalLink = (key: string, page: string) => {
+	const entry = translations[key] ?? siteTranslations[key];
+	const raw = typeof entry === 'string' ? entry : String(entry?.es ?? '');
+	const preview = formatDrivePdfUrl(raw.trim());
+	return { href: preview ?? page, external: Boolean(preview) };
+};
+
+const privacyLink = legalLink('legal-privacy-url', '/aviso-de-privacidad');
+const termsLink = legalLink('legal-terms-url', '/terminos-de-reserva');
 ---
 
 <!doctype html>
@@ -230,18 +244,22 @@ const devCreditUrl =
           data-i18n-aria-label="footer-legal-label"
         >
           <a
-            href="/docs/aviso-de-privacidad.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
+            id="footer-privacy-link"
+            data-legal-link="privacy"
+            href={privacyLink.href}
+            target={privacyLink.external ? "_blank" : undefined}
+            rel={privacyLink.external ? "noopener noreferrer" : undefined}
             class="text-gray-300 hover:text-white underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A373]"
             data-i18n="footer-privacy"
           >
             Aviso de Privacidad
           </a>
           <a
-            href="/docs/terminos-de-reserva.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
+            id="footer-terms-link"
+            data-legal-link="terms"
+            href={termsLink.href}
+            target={termsLink.external ? "_blank" : undefined}
+            rel={termsLink.external ? "noopener noreferrer" : undefined}
             class="text-gray-300 hover:text-white underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A373]"
             data-i18n="footer-terms"
           >
@@ -283,7 +301,8 @@ const devCreditUrl =
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;")
           .replace(/'/g, "&#39;")
-          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+          .replace(/\r?\n/g, "<br />");
       }
 
       if (currentTheme === "dark") {

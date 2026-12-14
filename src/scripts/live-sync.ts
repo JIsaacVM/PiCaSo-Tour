@@ -2,7 +2,7 @@ import type { NormalizedTour, TourFicha } from '../data/tours';
 import type { NormalizedCertification } from '../data/certifications';
 import type { NormalizedTestimonial } from '../data/testimonials';
 import { normalizeGallery, type GalleryItem } from '../utils/gallery';
-import { formatDriveImageUrl } from '../utils/drive';
+import { formatDriveImageUrl, formatDrivePdfUrl } from '../utils/drive';
 
 /**
  * Sincronización en vivo con el Google Sheet.
@@ -502,6 +502,77 @@ function updateDevCredit(sheetTranslations: Record<string, any> | undefined): vo
 	}
 }
 
+const LEGAL_DOCS = {
+	privacy: { footerId: 'footer-privacy-link', page: '/aviso-de-privacidad' },
+	terms: { footerId: 'footer-terms-link', page: '/terminos-de-reserva' },
+} as const;
+
+/**
+ * Enlaces legales del pie (`legal-privacy-url` / `legal-terms-url`).
+ * Un enlace de Drive se convierte a su vista previa `/preview`; si la celda
+ * está vacía o no es un enlace válido, se conserva la página local.
+ */
+function updateLegalLinks(sheetTranslations: Record<string, any> | undefined): void {
+	if (!sheetTranslations) return;
+
+	(Object.keys(LEGAL_DOCS) as Array<keyof typeof LEGAL_DOCS>).forEach((doc) => {
+		const { footerId, page } = LEGAL_DOCS[doc];
+		const link = document.getElementById(footerId) as HTMLAnchorElement | null;
+		if (!link) return;
+
+		const preview = formatDrivePdfUrl(
+			readLocalizedValue(sheetTranslations[`legal-${doc}-url`]),
+		);
+		const href = preview ?? page;
+		if (link.getAttribute('href') !== href) link.setAttribute('href', href);
+
+		if (preview) {
+			link.setAttribute('target', '_blank');
+			link.setAttribute('rel', 'noopener noreferrer');
+		} else {
+			link.removeAttribute('target');
+			link.removeAttribute('rel');
+		}
+	});
+}
+
+/**
+ * Contenido de las páginas legales: vista previa del PDF si hay enlace de
+ * Drive/PDF, texto enriquecido si hay `legal-*-content`, o el texto/PDF local
+ * de respaldo. Solo actúa en las páginas que tengan estos paneles.
+ */
+function updateLegalDocuments(sheetTranslations: Record<string, any> | undefined): void {
+	if (!sheetTranslations) return;
+
+	(Object.keys(LEGAL_DOCS) as Array<keyof typeof LEGAL_DOCS>).forEach((doc) => {
+		const viewer = document.querySelector<HTMLElement>(`[data-legal-viewer="${doc}"]`);
+		const contentEl = document.querySelector<HTMLElement>(`[data-legal-content="${doc}"]`);
+		const fallback = document.querySelector<HTMLElement>(`[data-legal-fallback="${doc}"]`);
+		if (!viewer && !contentEl && !fallback) return;
+
+		const preview = formatDrivePdfUrl(
+			readLocalizedValue(sheetTranslations[`legal-${doc}-url`]),
+		);
+		const hasContent =
+			readLocalizedValue(sheetTranslations[`legal-${doc}-content`]) !== '';
+		const hasUrl = Boolean(preview);
+
+		if (viewer) {
+			viewer.hidden = !hasUrl;
+			const frame = viewer.querySelector<HTMLIFrameElement>('[data-legal-frame]');
+			if (frame) {
+				if (preview) frame.src = preview;
+				else frame.removeAttribute('src');
+			}
+			const open = viewer.querySelector<HTMLAnchorElement>('[data-legal-open]');
+			if (open) open.href = preview ?? '#';
+		}
+
+		if (contentEl) contentEl.hidden = !hasContent || hasUrl;
+		if (fallback) fallback.hidden = hasContent || hasUrl;
+	});
+}
+
 /**
  * Extrae el ID de 11 caracteres de un enlace de YouTube
  * (`watch?v=`, `youtu.be/`, `shorts/`, `embed/`) o de un ID directo.
@@ -849,6 +920,8 @@ async function syncWithSheet(): Promise<void> {
 		updateBlogImages(mergedTranslations ?? sheetTranslations);
 		updateDevCredit(mergedTranslations ?? sheetTranslations);
 		updateVideos(mergedTranslations ?? sheetTranslations);
+		updateLegalLinks(mergedTranslations ?? sheetTranslations);
+		updateLegalDocuments(mergedTranslations ?? sheetTranslations);
 
 		win.__PICASO_DATA__ = {
 			translations: mergedTranslations ?? sheetTranslations ?? null,

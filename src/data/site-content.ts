@@ -482,6 +482,22 @@ export const siteTranslations: Record<string, LocalizedText> = {
 	'legal-terms-title': txt('Términos de Reserva', 'Booking Terms', 'Conditions de réservation', '予約規約'),
 	'legal-terms-lead': txt('Al reservar con PiCaSo Tours aceptas las condiciones básicas de operación de nuestras experiencias.', 'When booking with PiCaSo Tours you accept the basic operating conditions of our experiences.', 'En réservant avec PiCaSo Tours, vous acceptez les conditions de base d’exploitation de nos expériences.', 'PiCaSo Toursを予約された場合、体験の基本的な運営条件に同意したものとみなされます。'),
 	'legal-terms-text': txt('Las reservas se confirman por WhatsApp y dependen de disponibilidad. Las cancelaciones con más de 48 horas de anticipación no generan cargo; las cancelaciones tardías pueden sujetarse a los costos ya comprometidos con proveedores. Los itinerarios pueden ajustarse por condiciones climáticas o de seguridad, priorizando siempre el bienestar de los visitantes y las comunidades locales.', 'Bookings are confirmed by WhatsApp and are subject to availability. Cancellations made more than 48 hours in advance incur no charge; late cancellations may be subject to costs already committed to suppliers. Itineraries may be adjusted due to weather or safety conditions, always prioritizing the well-being of visitors and local communities.', 'Les réservations sont confirmées par WhatsApp et dépendent des disponibilités. Les annulations plus de 48 heures à l’avance ne génèrent aucun frais ; les annulations tardives peuvent être soumises à des coûts déjà engagés auprès des fournisseurs. Les itinéraires peuvent être ajustés pour raisons climatiques ou de sécurité, en priorisant toujours le bien-être des visiteurs et des communautés locales.', '予約はWhatsAppで確認され、空き状況に依存します。48時間前までのキャンセルは無料ですが、直近のキャンセル場合は既に支払った仕入れ費用が発生する場合があります。天候や安全上の理由で行程を変更する場合がありますが、訪問者と地域コミュニティの安全を常に最優先します。'),
+
+	// Enlaces y contenido legal administrables desde la pestaña `Textos`.
+	// Si `legal-*-url` llega con un enlace de Drive, se usa su vista previa;
+	// si está vacío, el pie enlaza a la página local y esta usa
+	// `legal-*-content` o, en su defecto, el texto/PDF de respaldo.
+	'legal-privacy-url': txt('', '', '', ''),
+	'legal-privacy-content': txt('', '', '', ''),
+	'legal-terms-url': txt('', '', '', ''),
+	'legal-terms-content': txt('', '', '', ''),
+	'legal-open-pdf': txt('Abrir PDF', 'Open PDF', 'Ouvrir le PDF', 'PDFを開く'),
+	'legal-download-pdf': txt(
+		'Descargar versión PDF',
+		'Download PDF version',
+		'Télécharger la version PDF',
+		'PDF版をダウンロード',
+	),
 };
 
 const numberedKeys = (prefix: string, count = 6): string[] =>
@@ -506,6 +522,8 @@ export const commonI18nKeys: string[] = [
 	'footer-terms',
 	'footer-dev-text',
 	'footer-dev-url',
+	'legal-privacy-url',
+	'legal-terms-url',
 	'values-list',
 ];
 
@@ -609,9 +627,13 @@ export const legalI18nKeys: string[] = [
 	'legal-privacy-title',
 	'legal-privacy-lead',
 	'legal-privacy-text',
+	'legal-privacy-content',
 	'legal-terms-title',
 	'legal-terms-lead',
 	'legal-terms-text',
+	'legal-terms-content',
+	'legal-open-pdf',
+	'legal-download-pdf',
 ];
 
 /** La hoja de cálculo manda: sus traducciones sobrescriben los textos locales. */
