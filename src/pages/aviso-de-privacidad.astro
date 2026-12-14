@@ -1,23 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { legalI18nKeys, mergeTranslations } from '../data/site-content';
-import { getSheetDataSafe } from '../data/sheet';
-import { formatDrivePdfUrl } from '../utils/drive';
-import { renderRichText } from '../utils/rich-text';
 
-// La página se renderiza desde el Sheet para que los textos legales y los
-// enlaces de Drive/PDF estén disponibles desde la primera pintura.
-const sheet = await getSheetDataSafe();
-const translations = mergeTranslations(sheet.translations);
-
-const readLegal = (key: string) => {
-	const entry = translations[key];
-	return (typeof entry === 'string' ? entry : String(entry?.es ?? '')).trim();
-};
-const content = readLegal('legal-privacy-content');
-const pdfUrl = formatDrivePdfUrl(readLegal('legal-privacy-url'));
-const hasUrl = Boolean(pdfUrl);
-const hasContent = content !== '';
+const translations = mergeTranslations({});
 ---
 
 <Layout
@@ -29,76 +14,13 @@ const hasContent = content !== '';
 >
 	<section class="max-w-4xl mx-auto px-6 py-20 md:py-28">
 		<span class="inline-block bg-[#3D2C1E] text-white text-xs font-bold px-4 py-1.5 rounded-full mb-6 uppercase tracking-widest">PiCaSo Tours</span>
-		<h1 class="text-4xl md:text-5xl font-bold mb-6 font-serif" style="color: var(--text-color);" data-i18n="legal-privacy-title">
-			{readLegal('legal-privacy-title')}
-		</h1>
+		<h1 class="text-4xl md:text-5xl font-bold mb-6 font-serif" style="color: var(--text-color);" data-i18n="legal-privacy-title">Aviso de Privacidad</h1>
 		<p class="text-lg md:text-xl leading-relaxed mb-8" style="color: var(--subtext-color);" data-i18n="legal-privacy-lead">
-			{readLegal('legal-privacy-lead')}
+			PiCaSo Tours respeta tu privacidad y protege la información que nos compartes al reservar una experiencia o contactarnos.
 		</p>
-
-		<div
-			data-legal-viewer="privacy"
-			hidden={!hasUrl}
-			class="rounded-3xl border border-[#D4A373] overflow-hidden shadow-md"
-			style="background-color: var(--card-bg);"
-		>
-			<div class="aspect-[4/3] w-full bg-black/5">
-				<iframe
-					data-legal-frame
-					src={pdfUrl ?? undefined}
-					title="Aviso de Privacidad"
-					class="w-full h-full"
-					loading="lazy"
-				></iframe>
-			</div>
-			<div class="p-4 text-center">
-				<a
-					data-legal-open
-					href={pdfUrl ?? '#'}
-					target="_blank"
-					rel="noopener noreferrer"
-					class="inline-block text-sm font-bold text-[#A94438] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]"
-					data-i18n="legal-open-pdf"
-				>
-					{readLegal('legal-open-pdf')}
-				</a>
-			</div>
-		</div>
-
-		<div
-			data-legal-content="privacy"
-			hidden={!hasContent || hasUrl}
-			class="rounded-3xl border border-[#D4A373] p-8 shadow-md"
-			style="background-color: var(--card-bg);"
-		>
-			<div
-				class="leading-relaxed space-y-4"
-				style="color: var(--subtext-color);"
-				data-i18n="legal-privacy-content"
-				data-i18n-html
-				set:html={renderRichText(content)}
-			></div>
-		</div>
-
-		<div
-			data-legal-fallback="privacy"
-			hidden={hasContent || hasUrl}
-			class="rounded-3xl border border-[#D4A373] p-8 shadow-md"
-			style="background-color: var(--card-bg);"
-		>
+		<div class="rounded-3xl border border-[#D4A373] p-8 shadow-md" style="background-color: var(--card-bg);">
 			<p class="leading-relaxed" style="color: var(--subtext-color);" data-i18n="legal-privacy-text">
-				{readLegal('legal-privacy-text')}
-			</p>
-			<p class="mt-6">
-				<a
-					href="/docs/aviso-de-privacidad.pdf"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="inline-block text-sm font-bold text-[#A94438] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]"
-					data-i18n="legal-download-pdf"
-				>
-					{readLegal('legal-download-pdf')}
-				</a>
+				Los datos que recibimos se usan únicamente para gestionar reservas, responder consultas y mejorar tu experiencia. No los vendemos ni los compartimos con terceros ajenos a la operación turística. Puedes solicitar acceso, corrección o eliminación de tu información escribiéndonos por WhatsApp al 477 166 8537.
 			</p>
 		</div>
 	</section>

@@ -1,23 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { legalI18nKeys, mergeTranslations } from '../data/site-content';
-import { getSheetDataSafe } from '../data/sheet';
-import { formatDrivePdfUrl } from '../utils/drive';
-import { renderRichText } from '../utils/rich-text';
 
-// La página se renderiza desde el Sheet para que los textos legales y los
-// enlaces de Drive/PDF estén disponibles desde la primera pintura.
-const sheet = await getSheetDataSafe();
-const translations = mergeTranslations(sheet.translations);
-
-const readLegal = (key: string) => {
-	const entry = translations[key];
-	return (typeof entry === 'string' ? entry : String(entry?.es ?? '')).trim();
-};
-const content = readLegal('legal-terms-content');
-const pdfUrl = formatDrivePdfUrl(readLegal('legal-terms-url'));
-const hasUrl = Boolean(pdfUrl);
-const hasContent = content !== '';
+const translations = mergeTranslations({});
 ---
 
 <Layout
@@ -29,76 +14,13 @@ const hasContent = content !== '';
 >
 	<section class="max-w-4xl mx-auto px-6 py-20 md:py-28">
 		<span class="inline-block bg-[#3D2C1E] text-white text-xs font-bold px-4 py-1.5 rounded-full mb-6 uppercase tracking-widest">PiCaSo Tours</span>
-		<h1 class="text-4xl md:text-5xl font-bold mb-6 font-serif" style="color: var(--text-color);" data-i18n="legal-terms-title">
-			{readLegal('legal-terms-title')}
-		</h1>
+		<h1 class="text-4xl md:text-5xl font-bold mb-6 font-serif" style="color: var(--text-color);" data-i18n="legal-terms-title">Términos de Reserva</h1>
 		<p class="text-lg md:text-xl leading-relaxed mb-8" style="color: var(--subtext-color);" data-i18n="legal-terms-lead">
-			{readLegal('legal-terms-lead')}
+			Al reservar con PiCaSo Tours aceptas las condiciones básicas de operación de nuestras experiencias.
 		</p>
-
-		<div
-			data-legal-viewer="terms"
-			hidden={!hasUrl}
-			class="rounded-3xl border border-[#D4A373] overflow-hidden shadow-md"
-			style="background-color: var(--card-bg);"
-		>
-			<div class="aspect-[4/3] w-full bg-black/5">
-				<iframe
-					data-legal-frame
-					src={pdfUrl ?? undefined}
-					title="Términos de Reserva"
-					class="w-full h-full"
-					loading="lazy"
-				></iframe>
-			</div>
-			<div class="p-4 text-center">
-				<a
-					data-legal-open
-					href={pdfUrl ?? '#'}
-					target="_blank"
-					rel="noopener noreferrer"
-					class="inline-block text-sm font-bold text-[#A94438] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]"
-					data-i18n="legal-open-pdf"
-				>
-					{readLegal('legal-open-pdf')}
-				</a>
-			</div>
-		</div>
-
-		<div
-			data-legal-content="terms"
-			hidden={!hasContent || hasUrl}
-			class="rounded-3xl border border-[#D4A373] p-8 shadow-md"
-			style="background-color: var(--card-bg);"
-		>
-			<div
-				class="leading-relaxed space-y-4"
-				style="color: var(--subtext-color);"
-				data-i18n="legal-terms-content"
-				data-i18n-html
-				set:html={renderRichText(content)}
-			></div>
-		</div>
-
-		<div
-			data-legal-fallback="terms"
-			hidden={hasContent || hasUrl}
-			class="rounded-3xl border border-[#D4A373] p-8 shadow-md"
-			style="background-color: var(--card-bg);"
-		>
+		<div class="rounded-3xl border border-[#D4A373] p-8 shadow-md" style="background-color: var(--card-bg);">
 			<p class="leading-relaxed" style="color: var(--subtext-color);" data-i18n="legal-terms-text">
-				{readLegal('legal-terms-text')}
-			</p>
-			<p class="mt-6">
-				<a
-					href="/docs/terminos-de-reserva.pdf"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="inline-block text-sm font-bold text-[#A94438] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A94438]"
-					data-i18n="legal-download-pdf"
-				>
-					{readLegal('legal-download-pdf')}
-				</a>
+				Las reservas se confirman por WhatsApp y dependen de disponibilidad. Las cancelaciones con más de 48 horas de anticipación no generan cargo; las cancelaciones tardías pueden sujetarse a los costos ya comprometidos con proveedores. Los itinerarios pueden ajustarse por condiciones climáticas o de seguridad, priorizando siempre el bienestar de los visitantes y las comunidades locales.
 			</p>
 		</div>
 	</section>

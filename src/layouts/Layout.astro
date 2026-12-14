@@ -59,17 +59,15 @@ const devCreditUrl =
 	String(devUrlEntry?.es ?? '').trim() || 'https://github.com/JIsaacVM';
 
 // Enlaces legales: si `Textos` trae un enlace de Drive/PDF se usa su vista
-// previa (`/preview`); si la celda está vacía, el pie enlaza a la página local,
-// que a su vez muestra el contenido del Sheet o el texto de respaldo.
-const legalLink = (key: string, page: string) => {
+// previa (`/preview`); si la celda está vacía, se conservan los PDFs locales.
+const legalPdfHref = (key: string, fallback: string) => {
 	const entry = translations[key] ?? siteTranslations[key];
 	const raw = typeof entry === 'string' ? entry : String(entry?.es ?? '');
-	const preview = formatDrivePdfUrl(raw.trim());
-	return { href: preview ?? page, external: Boolean(preview) };
+	return formatDrivePdfUrl(raw.trim()) ?? fallback;
 };
 
-const privacyLink = legalLink('legal-privacy-url', '/aviso-de-privacidad');
-const termsLink = legalLink('legal-terms-url', '/terminos-de-reserva');
+const privacyHref = legalPdfHref('legal-privacy-url', '/docs/aviso-de-privacidad.pdf');
+const termsHref = legalPdfHref('legal-terms-url', '/docs/terminos-de-reserva.pdf');
 ---
 
 <!doctype html>
@@ -245,10 +243,9 @@ const termsLink = legalLink('legal-terms-url', '/terminos-de-reserva');
         >
           <a
             id="footer-privacy-link"
-            data-legal-link="privacy"
-            href={privacyLink.href}
-            target={privacyLink.external ? "_blank" : undefined}
-            rel={privacyLink.external ? "noopener noreferrer" : undefined}
+            href={privacyHref}
+            target="_blank"
+            rel="noopener noreferrer"
             class="text-gray-300 hover:text-white underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A373]"
             data-i18n="footer-privacy"
           >
@@ -256,10 +253,9 @@ const termsLink = legalLink('legal-terms-url', '/terminos-de-reserva');
           </a>
           <a
             id="footer-terms-link"
-            data-legal-link="terms"
-            href={termsLink.href}
-            target={termsLink.external ? "_blank" : undefined}
-            rel={termsLink.external ? "noopener noreferrer" : undefined}
+            href={termsHref}
+            target="_blank"
+            rel="noopener noreferrer"
             class="text-gray-300 hover:text-white underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A373]"
             data-i18n="footer-terms"
           >
@@ -301,8 +297,7 @@ const termsLink = legalLink('legal-terms-url', '/terminos-de-reserva');
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;")
           .replace(/'/g, "&#39;")
-          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-          .replace(/\r?\n/g, "<br />");
+          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
       }
 
       if (currentTheme === "dark") {
